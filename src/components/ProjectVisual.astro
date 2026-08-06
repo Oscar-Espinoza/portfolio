@@ -1,0 +1,13 @@
+---
+import type { Project } from '../data/site';
+
+interface Props { project?: Project; index: number }
+const { project, index } = Astro.props;
+---
+
+{project ? (
+	<a class:list={['project-visual', `project-visual--${index}`]} href="/projects" aria-label={`View ${project.title}`}>
+		{project.cover ? <img src={project.cover} alt="" loading="eager" /> : null}
+		<span>{project.title}</span>
+	</a>
+) : <div class:list={['project-visual', `project-visual--${index}`, 'project-visual--empty']} aria-hidden="true" />}

@@ -1,0 +1,32 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '../styles/global.css';
+
+interface Props {
+	title?: string;
+	description?: string;
+}
+
+const { title = 'Oscar Espinoza', description = 'Portfolio' } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" data-theme="system">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width" />
+		<meta name="description" content={description} />
+		<meta name="theme-color" content="#111111" />
+		<title>{title}</title>
+		<script is:inline>
+			const savedTheme = localStorage.getItem('portfolio-theme');
+			if (savedTheme === 'light' || savedTheme === 'dark') {
+				document.documentElement.dataset.theme = savedTheme;
+			}
+		</script>
+		<ClientRouter />
+	</head>
+	<body>
+		<slot />
+	</body>
+</html>

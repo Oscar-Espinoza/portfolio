@@ -1,0 +1,105 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectVisual from '../components/ProjectVisual.astro';
+import SocialGrid from '../components/SocialGrid.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
+import { projects, site, skillGroups } from '../data/site';
+
+const featured = projects.filter((project) => project.featured).slice(0, 2);
+const previewSkills = skillGroups.flatMap((group) => group.skills).slice(0, 5);
+---
+
+<BaseLayout description="The portfolio of Oscar Espinoza">
+	<main class="site-shell">
+		<section class="bento-grid" aria-label="Portfolio overview">
+			<div class="tile tile--hero">
+				<p class="eyebrow">Portfolio</p>
+				<h1>Hi, I’m {site.name}<span aria-hidden="true"> —</span></h1>
+				{site.role ? <p class="hero-copy">{site.role}</p> : null}
+			</div>
+
+			<ProjectVisual project={featured[0]} index={1} />
+			<ProjectVisual project={featured[1]} index={2} />
+
+			<div class="tile tile--socials"><SocialGrid /></div>
+
+			<div class:list={['tile', 'tile--portrait', !site.portrait && 'tile--empty']}>
+				{site.portrait ? <img src={site.portrait} alt={`Portrait of ${site.name}`} /> : null}
+			</div>
+
+			<div class="tile tile--about">
+				<p class="eyebrow">About</p>
+				<p>Full-stack developer at Delet.</p>
+			</div>
+
+			<a class="tile tile--projects-link route-tile" href="/projects">
+				<span class="eyebrow">Work</span>
+				<span>Selected projects</span>
+				<b aria-hidden="true">↗</b>
+			</a>
+
+			<div class="tile tile--empty tile--open" aria-hidden="true"></div>
+
+			<a class="tile tile--skills route-tile" href="/skills">
+				<span class="eyebrow">Stack</span>
+				<span>Skills</span>
+				{previewSkills.length ? <small>{previewSkills.join(' · ')}</small> : null}
+				<b aria-hidden="true">↗</b>
+			</a>
+
+			<div class="tile tile--empty tile--open-bottom" aria-hidden="true"></div>
+
+			<div class="tile tile--theme"><ThemeToggle /></div>
+
+			<div class="tile tile--contact">
+				<span class="contact-copy"><span class="contact-copy__desktop">Have a project in mind?</span><span class="contact-copy__mobile">Let’s talk</span></span>
+				{site.email ? (
+					<>
+						<p id="contact-email" class="contact-email">{site.email}</p>
+						<button id="copy-email-button" class="copy-email-button" type="button">
+							<span class="copy-email-button__icon" aria-hidden="true">⧉</span>
+							<span id="copy-email-label" aria-live="polite">Copy email</span>
+						</button>
+					</>
+				) : null}
+			</div>
+		</section>
+	</main>
+</BaseLayout>
+
+<script>
+	function setupCopyEmail() {
+		const button = document.getElementById('copy-email-button');
+		const emailElement = document.getElementById('contact-email');
+		const label = document.getElementById('copy-email-label');
+		if (!(button instanceof HTMLButtonElement) || !emailElement || !label) return;
+		if (button.dataset.bound === 'true') return;
+		button.dataset.bound = 'true';
+
+		let resetTimer: ReturnType<typeof setTimeout> | undefined;
+		button.addEventListener('click', async () => {
+			const email = emailElement.textContent?.trim() ?? '';
+			clearTimeout(resetTimer);
+
+			try {
+				await navigator.clipboard.writeText(email);
+				label.textContent = 'Copied';
+				button.classList.add('copy-email-button--copied');
+			} catch {
+				const range = document.createRange();
+				range.selectNodeContents(emailElement);
+				const selection = window.getSelection();
+				selection?.removeAllRanges();
+				selection?.addRange(range);
+				label.textContent = 'Press ⌘C';
+			}
+
+			resetTimer = setTimeout(() => {
+				label.textContent = 'Copy email';
+				button.classList.remove('copy-email-button--copied');
+			}, 2000);
+		});
+	}
+
+	document.addEventListener('astro:page-load', setupCopyEmail);
+</script>

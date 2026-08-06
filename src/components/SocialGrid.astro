@@ -1,0 +1,13 @@
+---
+import { site } from '../data/site';
+---
+
+<div class="social-grid" aria-label="Social links">
+	{Array.from({ length: 8 }, (_, index) => site.socials[index]).map((social) =>
+		social ? (
+			<a href={social.url} aria-label={social.label} target="_blank" rel="noreferrer">
+				<img src={social.icon} alt="" />
+			</a>
+		) : <span aria-hidden="true"></span>,
+	)}
+</div>

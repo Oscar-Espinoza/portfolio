@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { projects } from '../data/site';
+---
+
+<BaseLayout title="Projects — Oscar Espinoza" description="Selected work by Oscar Espinoza">
+	<main class="inner-page" transition:animate="fade">
+		<a class="back-link" href="/">← Home</a>
+		<header class="page-heading"><h1>My work</h1></header>
+		<section class="project-list" aria-label="Projects">
+			{projects.map((project) => (
+				<article class="project-card">
+					{project.cover ? (
+						<figure class="project-card__media"><img src={project.cover} alt={project.coverAlt ?? `${project.title} project preview`} loading="lazy" /></figure>
+					) : <div class="project-card__media" aria-hidden="true" />}
+					<div class="project-card__intro">
+						{project.context ? <p class="project-card__context">{project.context}</p> : null}
+						<h2>{project.title}</h2>
+						{project.role ? <p class="project-card__role">{project.role}</p> : null}
+						{project.description ? <p>{project.description}</p> : null}
+					</div>
+					{project.impact ? <p class="project-card__impact">{project.impact}</p> : null}
+					{project.highlights?.length ? <ul class="project-highlights">{project.highlights.map((highlight) => <li>{highlight}</li>)}</ul> : null}
+					{project.stack?.length ? <ul>{project.stack.map((skill) => <li>{skill}</li>)}</ul> : null}
+					<nav aria-label={`${project.title} links`}>
+						{project.liveUrl ? <a href={project.liveUrl} target="_blank" rel="noreferrer">{project.liveLabel ?? 'Visit'} ↗</a> : null}
+						{project.repoUrl ? <a href={project.repoUrl} target="_blank" rel="noreferrer">Source ↗</a> : null}
+					</nav>
+				</article>
+			))}
+		</section>
+	</main>
+</BaseLayout>
