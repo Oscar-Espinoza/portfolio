@@ -126,14 +126,23 @@ button { font: inherit; }
 .project-card__context { color: var(--accent) !important; font-size: .68rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
 .project-card__role { font-size: .84rem; }
 .project-card__impact { color: var(--ink) !important; font-size: .92rem; font-weight: 600; }
-.project-card ul, .skill-list ul { display: flex; flex-wrap: wrap; gap: 7px; padding: 0; list-style: none; }
-.project-card li, .skill-list li { padding: 5px 9px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: .75rem; }
+.project-card ul { display: flex; flex-wrap: wrap; gap: 7px; padding: 0; list-style: none; }
+.project-card li { padding: 5px 9px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: .75rem; }
 .project-card .project-highlights { display: grid; gap: 8px; margin: 0; }
 .project-card .project-highlights li { position: relative; padding: 0 0 0 15px; border: 0; border-radius: 0; color: var(--muted); font-size: .82rem; line-height: 1.45; }
 .project-card .project-highlights li::before { position: absolute; top: .55em; left: 0; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); content: ""; }
 .project-card nav { display: flex; gap: 14px; margin-top: auto; padding-top: 6px; font-size: .85rem; }
 .skill-list { display: grid; gap: 12px; }
-.skill-list article { min-height: auto; }
+.skill-list article { min-height: auto; padding: 20px 20px 22px; }
+/* auto-fit, not auto-fill: the groups hold 7/5/7 items but the card fits 9 tracks, so
+   auto-fill would leave dead columns on the right and bunch every row to the left. */
+.skill-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(94px, 1fr)); gap: 12px; margin: 16px 0 0; padding: 0; list-style: none; }
+.skill-chip { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 11px; padding: 22px 10px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface-soft); color: var(--muted); font-size: .72rem; line-height: 1.2; text-align: center; transition: color .2s ease, border-color .2s ease, transform .2s ease; }
+.skill-chip:hover { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); color: var(--ink); transform: translateY(-2px); }
+/* Fixed box regardless of the glyph's own aspect ratio — the wide marks (Express, Railway,
+   Tailwind) must not sit taller or shorter than the square ones. */
+.skill-chip__icon { width: 30px; height: 30px; transition: color .2s ease; }
+.skill-chip:hover .skill-chip__icon { color: var(--accent); }
 
 /* flex: 1 lets the scroller absorb whatever height is left under the heading, so the panel
    sizes itself to the viewport instead of a hand-tuned vh value. Deliberately no min-height: 0 —
@@ -181,12 +190,18 @@ button { font: inherit; }
 .project-case__description { max-width: 58ch; margin: 14px 0 0; color: var(--muted); font-size: 1.05rem; line-height: 1.55; }
 .project-case__media { display: grid; min-height: clamp(180px, 22vh, 240px); margin: 0; place-items: center; overflow: hidden; border: 1px solid var(--line); border-radius: 24px; background: var(--surface); }
 .project-case__media img { display: block; width: 100%; max-height: 620px; object-fit: contain; }
+/* The cover doubles as a link to the live app; the anchor has to fill the figure so the whole
+   image is the hit area, not just the text-sized inline box it would otherwise collapse to. */
+.project-case__media-link { display: block; width: 100%; transition: opacity .2s ease; }
+.project-case__media-link:hover { opacity: .88; }
 .project-case__details { display: grid; gap: 26px; max-width: 720px; margin-top: 32px; }
 .project-case__details section { display: grid; gap: 14px; }
 .project-case__impact { margin: 0; font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 500; letter-spacing: -.045em; line-height: 1.1; }
 .project-case__details .project-highlights { display: grid; gap: 11px; margin: 0; }
 .project-case__details .project-highlights li { color: var(--muted); font-size: .95rem; line-height: 1.5; }
-.project-case__external { margin-top: 4px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
+/* Lives in the heading now, above the cover — needs its own gap rather than the `margin-top: auto`
+   it inherits from the shared rule, which only made sense as the last item in a flex column. */
+.project-case__external { margin-top: 26px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
 
 @media (max-width: 960px) {
 	.site-shell { width: min(100% - 20px, 560px); margin: 18px auto; padding: 8px; border-radius: 27px; }
@@ -248,6 +263,8 @@ button { font: inherit; }
 	.project-case__media { min-height: 0; border-radius: 18px; }
 	.project-case__media img { max-height: none; }
 	.project-case__details { margin-top: 32px; gap: 30px; }
+	.skill-grid { grid-template-columns: repeat(auto-fill, minmax(82px, 1fr)); gap: 8px; }
+	.skill-chip { padding: 13px 6px; font-size: .68rem; }
 }
 
 @media (max-width: 480px) {

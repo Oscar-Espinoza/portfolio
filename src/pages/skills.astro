@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { skillGroups } from '../data/site';
+import { techIcons } from '../data/tech-icons';
 ---
 
 <BaseLayout title="Skills — Oscar Espinoza" description="Skills and technology stack of Oscar Espinoza">
@@ -9,7 +10,20 @@ import { skillGroups } from '../data/site';
 		<header class="page-heading"><p class="eyebrow">Stack</p><h1>Skills</h1></header>
 		<section class="skill-list" aria-label="Skills">
 			{skillGroups.map((group) => (
-				<article><h2>{group.title}</h2><ul>{group.skills.map((skill) => <li>{skill}</li>)}</ul></article>
+				<article>
+					<h2>{group.title}</h2>
+					<ul class="skill-grid">
+						{group.skills.map((skill) => {
+							const icon = techIcons[skill];
+							return (
+								<li class="skill-chip">
+									{icon ? <svg class="skill-chip__icon" viewBox={icon.viewBox} fill="currentColor" aria-hidden="true" focusable="false"><path d={icon.path} /></svg> : null}
+									<span>{skill}</span>
+								</li>
+							);
+						})}
+					</ul>
+				</article>
 			))}
 		</section>
 	</main>

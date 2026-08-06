@@ -13,6 +13,8 @@ const titleTransitionName = `project-${project.slug}-title`;
 const contextTransitionName = `project-${project.slug}-context`;
 const summaryTransitionName = `project-${project.slug}-summary`;
 const supportingFade = fade({ duration: '0.35s' });
+const coverAlt = project.coverAlt ?? `${project.title} project preview`;
+const liveLabel = project.liveLabel ?? 'Visit project';
 ---
 
 <BaseLayout title={`${project.title} | Oscar Espinoza`} description={project.description ?? `Case study for ${project.title}`}>
@@ -24,13 +26,19 @@ const supportingFade = fade({ duration: '0.35s' });
 				<h1 transition:name={titleTransitionName}>{project.title}</h1>
 				{project.role ? <p class="project-case__role" transition:animate={supportingFade}>{project.role}</p> : null}
 				{project.description ? <p class="project-case__description" transition:name={summaryTransitionName}>{project.description}</p> : null}
+				{project.liveUrl ? <a class="project-case__external" href={project.liveUrl} target="_blank" rel="noreferrer" transition:animate={supportingFade}>{liveLabel} <span aria-hidden="true">↗</span></a> : null}
 			</header>
-			{project.cover ? <figure class="project-case__media" transition:name={imageTransitionName} transition:animate="initial"><img src={project.cover} alt={project.coverAlt ?? `${project.title} project preview`} /></figure> : null}
+			{project.cover ? (
+				<figure class="project-case__media" transition:name={imageTransitionName} transition:animate="initial">
+					{project.liveUrl
+						? <a class="project-case__media-link" href={project.liveUrl} target="_blank" rel="noreferrer" aria-label={`${liveLabel} (opens in a new tab)`}><img src={project.cover} alt={coverAlt} /></a>
+						: <img src={project.cover} alt={coverAlt} />}
+				</figure>
+			) : null}
 			<div class="project-case__details" transition:animate={supportingFade}>
 				{project.impact ? <section><p class="project-case__eyebrow">Impact</p><p class="project-case__impact">{project.impact}</p></section> : null}
 				{project.highlights?.length ? <section><p class="project-case__eyebrow">What I worked on</p><ul class="project-highlights">{project.highlights.map((highlight) => <li>{highlight}</li>)}</ul></section> : null}
 				{project.stack?.length ? <section><p class="project-case__eyebrow">Stack</p><ul class="project-case__stack">{project.stack.map((skill) => <li>{skill}</li>)}</ul></section> : null}
-				{project.liveUrl ? <a class="project-case__external" href={project.liveUrl} target="_blank" rel="noreferrer">{project.liveLabel ?? 'Visit project'} <span aria-hidden="true">↗</span></a> : null}
 			</div>
 		</article>
 	</main>

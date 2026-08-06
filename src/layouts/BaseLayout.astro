@@ -20,10 +20,15 @@ const { title = 'Oscar Espinoza', description = 'Portfolio' } = Astro.props;
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<title>{title}</title>
 		<script is:inline>
-			const savedTheme = localStorage.getItem('portfolio-theme');
-			if (savedTheme === 'light' || savedTheme === 'dark') {
-				document.documentElement.dataset.theme = savedTheme;
-			}
+			const applyTheme = () => {
+				const saved = localStorage.getItem('portfolio-theme');
+				document.documentElement.dataset.theme = saved === 'light' || saved === 'dark' ? saved : 'system';
+			};
+			applyTheme();
+			/* ClientRouter copies the incoming document's <html> attributes on every navigation, which
+			   resets data-theme to the static "system". astro:after-swap runs before paint, so
+			   re-applying here restores the choice with no flash. */
+			document.addEventListener('astro:after-swap', applyTheme);
 		</script>
 		<ClientRouter />
 		<script is:inline>
