@@ -3,11 +3,19 @@ import type { Project } from '../data/site';
 
 interface Props { project?: Project; index: number }
 const { project, index } = Astro.props;
+const label = project?.shortContext ?? project?.context;
 ---
 
 {project ? (
-	<a class:list={['project-visual', `project-visual--${index}`]} href="/projects" aria-label={`View ${project.title}`}>
+	<a class:list={['project-visual', `project-visual--${index}`]} href={`/projects/${project.slug}`} aria-label={`View ${project.title}`}>
 		{project.cover ? <img src={project.cover} alt="" loading="eager" /> : null}
-		<span>{project.title}</span>
+		{label ? <span class="project-visual__context">{label}</span> : null}
+		{project.metric ? (
+			<p class="project-visual__metric">
+				<b>{project.metric}</b>
+				{project.metricLabel ? <span>{project.metricLabel}</span> : null}
+			</p>
+		) : null}
+		<span class="project-visual__title">{project.title}<b aria-hidden="true">↗</b></span>
 	</a>
 ) : <div class:list={['project-visual', `project-visual--${index}`, 'project-visual--empty']} aria-hidden="true" />}

@@ -1,4 +1,5 @@
 ---
+import AccentTile from '../components/AccentTile.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProjectVisual from '../components/ProjectVisual.astro';
 import SocialGrid from '../components/SocialGrid.astro';
@@ -29,16 +30,17 @@ const previewSkills = skillGroups.flatMap((group) => group.skills).slice(0, 5);
 
 			<div class="tile tile--about">
 				<p class="eyebrow">About</p>
-				<p>Full-stack developer at Delet.</p>
+				<p>Product-driven full-stack developer. I ship production-grade web apps with modern React, Node, and cloud tooling.</p>
 			</div>
 
 			<a class="tile tile--projects-link route-tile" href="/projects">
 				<span class="eyebrow">Work</span>
 				<span>Selected projects</span>
+				<small>{projects.map((project) => project.title).join(' · ')}</small>
 				<b aria-hidden="true">↗</b>
 			</a>
 
-			<div class="tile tile--empty tile--open" aria-hidden="true"></div>
+			<AccentTile image={site.accent} class="tile--open" />
 
 			<a class="tile tile--skills route-tile" href="/skills">
 				<span class="eyebrow">Stack</span>
@@ -47,7 +49,12 @@ const previewSkills = skillGroups.flatMap((group) => group.skills).slice(0, 5);
 				<b aria-hidden="true">↗</b>
 			</a>
 
-			<div class="tile tile--empty tile--open-bottom" aria-hidden="true"></div>
+			{site.availability ? (
+				<div class="tile tile--status">
+					<span class="eyebrow">Status</span>
+					<p class="status-line"><span class="status-dot" aria-hidden="true"></span>{site.availability}</p>
+				</div>
+			) : <div class="tile tile--empty tile--open-bottom" aria-hidden="true" />}
 
 			<div class="tile tile--theme"><ThemeToggle /></div>
 

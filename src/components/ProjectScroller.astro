@@ -1,0 +1,130 @@
+---
+import type { Project } from '../data/site';
+import { fade } from 'astro:transitions';
+
+interface Props {
+	projects: Project[];
+}
+
+const { projects } = Astro.props;
+const projectNumber = (index: number) => String(index + 1).padStart(2, '0');
+const imageTransitionName = (slug: string) => `project-${slug}-image`;
+const titleTransitionName = (slug: string) => `project-${slug}-title`;
+const contextTransitionName = (slug: string) => `project-${slug}-context`;
+const summaryTransitionName = (slug: string) => `project-${slug}-summary`;
+const supportingFade = fade({ duration: '0.35s' });
+---
+
+<section class="project-scroller" aria-label="Selected projects" data-project-scroller>
+	<ol class="project-scroller__list">
+		{projects.map((project, index) => (
+			<li class:list={['project-scroller__item', { 'is-active': index === 0 }]} data-project-item data-project-index={index} data-project-slug={project.slug}>
+				<div class="project-scroller__menu">
+					<button class="project-scroller__link" type="button" data-project-select aria-controls={`project-preview-${project.slug}`} aria-pressed={index === 0 ? 'true' : 'false'}>
+					<span class="project-scroller__number">{projectNumber(index)}</span>
+					<span class="project-scroller__label">
+						<span class="project-scroller__title">{project.title}</span>
+						{project.context ? <span class="project-scroller__context">{project.context}</span> : null}
+						{project.role ? <span class="project-scroller__role">{project.role}</span> : null}
+					</span>
+					</button>
+					<a class="project-scroller__arrow" href={`/projects/${project.slug}`} aria-label={`View ${project.title} case study`} data-project-case-link data-project-index={index}>↗</a>
+				</div>
+				<article class="project-scroller__mobile-preview">
+					{project.cover ? <a class="project-scroller__mobile-image-link" href={`/projects/${project.slug}`} aria-label={`View ${project.title} case study`} data-project-case-link data-project-index={index}><img src={project.cover} alt={project.coverAlt ?? `${project.title} project preview`} loading="lazy" decoding="async" /></a> : null}
+					<div>
+						{project.description ? <p>{project.description}</p> : null}
+						{project.impact ? <p class="project-scroller__mobile-impact">{project.impact}</p> : null}
+						<a class="project-scroller__case-link" href={`/projects/${project.slug}`} data-project-case-link data-project-index={index}>View full case study <span aria-hidden="true">→</span></a>
+					</div>
+				</article>
+			</li>
+		))}
+	</ol>
+
+	<aside class="project-scroller__panel" aria-label="Active project preview">
+		{projects.map((project, index) => (
+			<article class:list={['project-preview', { 'is-active': index === 0 }]} id={`project-preview-${project.slug}`} data-project-preview data-project-index={index} data-project-slug={project.slug} aria-hidden={index === 0 ? 'false' : 'true'} inert={index !== 0}>
+				<a class="project-preview__overlay" href={`/projects/${project.slug}`} aria-label={`View ${project.title} case study`} data-project-case-link data-project-index={index}></a>
+				{project.cover ? <div class="project-preview__media" transition:name={imageTransitionName(project.slug)} transition:animate="initial"><img src={project.cover} alt={project.coverAlt ?? `${project.title} project preview`} loading="eager" decoding="async" /></div> : null}
+				<div class="project-preview__content">
+					<div class="project-preview__heading">
+						{project.context ? <p class="project-preview__context" transition:name={contextTransitionName(project.slug)}>{project.context}</p> : null}
+						<h2 transition:name={titleTransitionName(project.slug)}>{project.title}</h2>
+						{project.description ? <p class="project-preview__description" transition:name={summaryTransitionName(project.slug)}>{project.description}</p> : null}
+					</div>
+					<div class="project-preview__supporting" transition:animate={supportingFade}>
+						{project.impact ? <p class="project-preview__impact">{project.impact}</p> : null}
+						{project.highlights?.length ? <ul class="project-preview__highlights">{project.highlights.slice(0, 2).map((highlight) => <li>{highlight}</li>)}</ul> : null}
+						{project.stack?.length ? <ul class="project-preview__stack">{project.stack.map((skill) => <li>{skill}</li>)}</ul> : null}
+						<a class="project-scroller__case-link" href={`/projects/${project.slug}`} data-project-case-link data-project-index={index}>View full case study <span aria-hidden="true">→</span></a>
+					</div>
+				</div>
+			</article>
+		))}
+	</aside>
+</section>
+
+<script>
+	const initialiseProjectScrollers = () => {
+		const scrollers = document.querySelectorAll<HTMLElement>('[data-project-scroller]');
+
+		for (const scroller of scrollers) {
+			if (scroller.dataset.projectScrollerReady) continue;
+			scroller.dataset.projectScrollerReady = 'true';
+			const items = Array.from(scroller.querySelectorAll<HTMLElement>('[data-project-item]'));
+			const previews = Array.from(scroller.querySelectorAll<HTMLElement>('[data-project-preview]'));
+			const selectors = Array.from(scroller.querySelectorAll<HTMLButtonElement>('[data-project-select]'));
+			const caseLinks = Array.from(scroller.querySelectorAll<HTMLAnchorElement>('[data-project-case-link]'));
+			const transitionScopes = previews.map((preview) => Array.from(preview.querySelectorAll<HTMLElement>('[data-astro-transition-scope], [data-project-transition-scope]')).map((element) => {
+				const scope = element.getAttribute('data-astro-transition-scope') ?? element.getAttribute('data-project-transition-scope');
+				if (scope) element.setAttribute('data-project-transition-scope', scope);
+				return { element, scope };
+			}));
+			let activeIndex = Math.max(0, items.findIndex((item) => item.classList.contains('is-active')));
+
+			const syncTransitionScopes = (index: number) => {
+				transitionScopes.forEach((scopes, previewIndex) => {
+					scopes.forEach(({ element, scope }) => {
+						if (previewIndex === index && scope) element.setAttribute('data-astro-transition-scope', scope);
+						else element.removeAttribute('data-astro-transition-scope');
+					});
+				});
+			};
+
+			const activate = (index: number) => {
+				if (index === activeIndex || !previews[index]) return;
+				activeIndex = index;
+
+				items.forEach((item, itemIndex) => item.classList.toggle('is-active', itemIndex === index));
+				selectors.forEach((selector, selectorIndex) => {
+					selector.setAttribute('aria-pressed', String(selectorIndex === index));
+				});
+				previews.forEach((preview, previewIndex) => {
+					const isActive = previewIndex === index;
+					preview.classList.toggle('is-active', isActive);
+					preview.setAttribute('aria-hidden', String(!isActive));
+					preview.toggleAttribute('inert', !isActive);
+				});
+				syncTransitionScopes(index);
+			};
+
+			syncTransitionScopes(activeIndex);
+
+			selectors.forEach((selector, index) => {
+				selector.addEventListener('pointerenter', () => activate(index));
+				selector.addEventListener('focus', () => activate(index));
+				selector.addEventListener('click', () => activate(index));
+			});
+
+			caseLinks.forEach((link) => {
+				const index = Number(link.dataset.projectIndex);
+				link.addEventListener('pointerdown', () => activate(index));
+				link.addEventListener('click', () => activate(index));
+			});
+		}
+	}
+
+	initialiseProjectScrollers();
+	document.addEventListener('astro:page-load', initialiseProjectScrollers);
+</script>

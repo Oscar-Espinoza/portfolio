@@ -17,6 +17,7 @@ const { title = 'Oscar Espinoza', description = 'Portfolio' } = Astro.props;
 		<meta name="viewport" content="width=device-width" />
 		<meta name="description" content={description} />
 		<meta name="theme-color" content="#111111" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<title>{title}</title>
 		<script is:inline>
 			const savedTheme = localStorage.getItem('portfolio-theme');
@@ -25,6 +26,50 @@ const { title = 'Oscar Espinoza', description = 'Portfolio' } = Astro.props;
 			}
 		</script>
 		<ClientRouter />
+		<script is:inline>
+			if (!window.__portfolioProjectReturnHandler) {
+				window.__portfolioProjectReturnHandler = true;
+				const activateProjectPanel = (targetDocument, slug) => {
+					const items = Array.from(targetDocument.querySelectorAll('[data-project-item]'));
+					const previews = Array.from(targetDocument.querySelectorAll('[data-project-preview]'));
+					const activeIndex = items.findIndex((item) => item.dataset.projectSlug === slug);
+					if (activeIndex < 0) return;
+
+					items.forEach((item, index) => {
+						const isActive = index === activeIndex;
+						item.classList.toggle('is-active', isActive);
+						item.querySelector('[data-project-select]')?.setAttribute('aria-pressed', String(isActive));
+					});
+					previews.forEach((preview, index) => {
+						const isActive = index === activeIndex;
+						preview.classList.toggle('is-active', isActive);
+						preview.setAttribute('aria-hidden', String(!isActive));
+						preview.toggleAttribute('inert', !isActive);
+						preview.querySelectorAll('[data-astro-transition-scope], [data-project-transition-scope]').forEach((element) => {
+							const scope = element.getAttribute('data-astro-transition-scope') ?? element.getAttribute('data-project-transition-scope');
+							if (scope) element.setAttribute('data-project-transition-scope', scope);
+							if (isActive && scope) element.setAttribute('data-astro-transition-scope', scope);
+							else element.removeAttribute('data-astro-transition-scope');
+						});
+					});
+				};
+
+				document.addEventListener('astro:before-preparation', (event) => {
+					const transition = event;
+					if (transition.from.pathname !== '/projects') return;
+					const match = transition.to.pathname.match(/^\/projects\/([^/]+)$/);
+					if (match) activateProjectPanel(document, decodeURIComponent(match[1]));
+				});
+
+				document.addEventListener('astro:before-swap', (event) => {
+					const transition = event;
+					const destination = transition.to;
+					const slug = destination.searchParams.get('project');
+					if (destination.pathname !== '/projects' || !slug) return;
+					activateProjectPanel(transition.newDocument, slug);
+				});
+			}
+		</script>
 	</head>
 	<body>
 		<slot />

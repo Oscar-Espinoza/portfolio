@@ -1,0 +1,13 @@
+---
+import type { AccentImage } from '../data/site';
+
+interface Props { image?: AccentImage; class: string }
+const { image, class: className } = Astro.props;
+---
+
+{image ? (
+	<figure class:list={['tile', 'tile--accent', className]}>
+		<img src={image.src} alt={image.alt ?? ''} loading="lazy" />
+		{image.caption ? <figcaption>{image.caption}</figcaption> : null}
+	</figure>
+) : <div class:list={['tile', 'tile--empty', className]} aria-hidden="true" />}

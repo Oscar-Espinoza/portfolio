@@ -1,6 +1,12 @@
 export type Project = {
+	slug: string;
 	title: string;
 	context?: string;
+	/* Condensed context for the narrow homepage cards, where the full one wraps to four lines. */
+	shortContext?: string;
+	/* Headline figure pulled out of `impact` so the homepage cards stay readable at ~164px wide. */
+	metric?: string;
+	metricLabel?: string;
 	role?: string;
 	description?: string;
 	impact?: string;
@@ -14,6 +20,8 @@ export type Project = {
 	featured?: boolean;
 };
 
+export type AccentImage = { src: string; alt?: string; caption?: string };
+
 export type SkillGroup = { title: string; skills: string[] };
 export type Experience = {
 	role: string;
@@ -24,13 +32,15 @@ export type Experience = {
 
 export const site = {
 	name: 'Oscar Espinoza',
-	role: 'Full-stack product engineer',
+	role: 'Full-Stack Product Engineer',
 	intro:
 		'Full Stack Developer at Delet with 4+ years of experience building enterprise web applications. I work across the stack with React, Next.js, Node.js, and AWS.',
 	email: 'oscardavid2094@gmail.com',
 	location: undefined,
-	availability: undefined,
-	portrait: undefined,
+	availability: 'Open to new work',
+	portrait: '/images/portrait.webp',
+	/* Fills the open bento tile — swap the file to change it. */
+	accent: { src: '/images/setup.webp', alt: 'My desk setup: three monitors on a standing desk' } as AccentImage | undefined,
 	socials: [
 		{ label: 'GitHub', url: 'https://github.com/Oscar-Espinoza', icon: '/images/github.webp' },
 		{ label: 'LinkedIn', url: 'https://www.linkedin.com/in/oscar-d-espinoza/', icon: '/images/linkedin.webp' },
@@ -39,8 +49,12 @@ export const site = {
 
 export const projects: Project[] = [
 	{
+		slug: 'delet-admin',
 		title: 'Delet Admin',
 		context: 'Property showing operations platform',
+		shortContext: 'Property ops',
+		metric: '500%',
+		metricLabel: 'more total showings',
 		role: 'Full-stack engineer, 2.5 years',
 		description:
 			'Built and modernized the platform that helps property teams run remote, self-guided showings with bookings, smart locks, and time-limited access codes.',
@@ -57,8 +71,12 @@ export const projects: Project[] = [
 		featured: true,
 	},
 	{
+		slug: 'yovivo',
 		title: 'Yovivo',
 		context: 'Extended-stay booking platform',
+		shortContext: 'Extended stays',
+		metric: '350K+',
+		metricLabel: 'properties integrated',
 		role: 'Full-stack engineer, 2+ years',
 		description:
 			'Built a booking platform for digital nomads and remote workers seeking stays of one month or longer.',
@@ -75,8 +93,12 @@ export const projects: Project[] = [
 		featured: true,
 	},
 	{
+		slug: 'tsg-proadvisor-learning-platform',
 		title: 'TSG ProAdvisor Learning Platform',
 		context: 'Private client project',
+		shortContext: 'Learning platform',
+		metric: '3,500+',
+		metricLabel: 'students enrolled',
 		role: 'Full-stack developer',
 		description:
 			'Built a custom LMS for tax and financial advisors to take structured courses while staff manage content without code.',
