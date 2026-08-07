@@ -161,12 +161,15 @@ button { font: inherit; }
 .project-scroller__arrow { align-self: start; display: grid; width: 34px; height: 34px; margin-top: 24px; place-items: center; border: 1px solid var(--line); border-radius: 50%; font-size: .95rem; line-height: 1; transition: border-color .24s ease, background-color .24s ease; }
 .project-scroller__arrow:hover, .project-scroller__item.is-active .project-scroller__arrow { border-color: color-mix(in srgb, var(--accent) 60%, var(--line)); background: color-mix(in srgb, var(--accent) 13%, transparent); }
 .project-scroller__panel { position: sticky; top: clamp(16px, 3vh, 32px); align-self: stretch; min-height: 380px; max-height: 720px; overflow: hidden; border: 1px solid var(--line); border-radius: 24px; background: var(--surface); box-shadow: inset 0 1px rgba(255,255,255,.03); }
-.project-preview { position: absolute; inset: 0; display: grid; grid-template-rows: minmax(160px, 34%) 1fr; opacity: 0; pointer-events: none; transform: translateY(10px); transition: opacity .24s ease, transform .24s ease; }
+.project-preview { position: absolute; inset: 0; display: grid; grid-template-rows: minmax(160px, 34%) 1fr; opacity: 0; pointer-events: none; transform: translateY(10px); transition: opacity .25s ease, transform .25s ease; }
 /* `cover` is optional on Project. Without it there is no media element, so the content would be
    placed in the media row, spill past it, and leave the second row empty. Every project has a
    cover today; this keeps the panel correct if one ever doesn't. */
 .project-preview:not(:has(.project-preview__media)) { grid-template-rows: 1fr; }
 .project-preview.is-active { z-index: 1; opacity: 1; pointer-events: auto; transform: translateY(0); }
+/* Set while navigating to a case study. The view transition snapshots the preview the instant the
+   click lands, so without this the morph starts from a half-faded, offset element. */
+.project-scroller--instant .project-preview { transition: none; }
 .project-preview__overlay { position: absolute; z-index: 1; inset: 0; }
 .project-preview__media { min-height: 0; overflow: hidden; border-bottom: 1px solid var(--line); background: var(--surface-soft); }
 .project-preview__media img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -394,6 +397,12 @@ button { font: inherit; }
 	.project-preview__highlights { display: none; }
 	.project-case__heading { margin-top: 24px; }
 }
+
+/* One duration for the whole page transition. Astro sets 180ms on the fades it generates, but
+   nothing sets the group animation for a `transition:name` morph, so those silently used the UA
+   default of 250ms. Four overlapping durations made the navigation arrive in visible stages.
+   `!important` is needed because Astro's own duration lands in a higher-specificity scoped rule. */
+::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 250ms !important; }
 
 @media (prefers-reduced-motion: reduce) {
 	*, *::before, *::after, ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: .01ms !important; transition-duration: .01ms !important; }

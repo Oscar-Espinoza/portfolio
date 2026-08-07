@@ -16,7 +16,9 @@ const imageTransitionName = `project-${project.slug}-image`;
 const titleTransitionName = `project-${project.slug}-title`;
 const contextTransitionName = `project-${project.slug}-context`;
 const summaryTransitionName = `project-${project.slug}-summary`;
-const supportingFade = fade({ duration: '0.35s' });
+/* Keep in step with the same constant in src/components/ProjectScroller.astro. Both sides of the
+   navigation have to animate for the same duration or the transition arrives in stages. */
+const supportingFade = fade({ duration: '0.25s' });
 const coverAlt = project.coverAlt ?? `${project.title} project preview`;
 const liveLabel = project.liveLabel ?? 'Visit project';
 /* The narrative supersedes the summary blocks rather than sitting alongside them: `impact` and

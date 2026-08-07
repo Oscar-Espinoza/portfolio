@@ -12,7 +12,10 @@ const imageTransitionName = (slug: string) => `project-${slug}-image`;
 const titleTransitionName = (slug: string) => `project-${slug}-title`;
 const contextTransitionName = (slug: string) => `project-${slug}-context`;
 const summaryTransitionName = (slug: string) => `project-${slug}-summary`;
-const supportingFade = fade({ duration: '0.35s' });
+/* 0.25s everywhere. Astro's own fades default to 180ms and the named morph groups fall back to the
+   UA default of 250ms, so a different value here made elements land in visible waves. Must stay in
+   step with the same constant in src/pages/projects/[slug].astro. */
+const supportingFade = fade({ duration: '0.25s' });
 ---
 
 <section class="project-scroller" aria-label="Selected projects" data-project-scroller>
@@ -31,7 +34,11 @@ const supportingFade = fade({ duration: '0.35s' });
 					<a class="project-scroller__arrow" href={`/projects/${project.slug}`} aria-label={`View ${project.title} case study`} data-project-case-link data-project-index={index}>↗</a>
 				</div>
 				<article class="project-scroller__mobile-preview">
-					{project.cover ? <a class="project-scroller__mobile-image-link" href={`/projects/${project.slug}`} aria-label={`View ${project.title} case study`} data-project-case-link data-project-index={index}><img src={project.cover} alt={project.coverAlt ?? `${project.title} project preview`} loading="lazy" decoding="async" /></a> : null}
+					{/* Shares the panel's transition name so phones get the same cover morph. Safe only
+					    because the panel and this block are `display: none` on opposite sides of the
+					    767px breakpoint, and an element that generates no box gets no
+					    view-transition-name, so the two can never collide. */}
+					{project.cover ? <a class="project-scroller__mobile-image-link" href={`/projects/${project.slug}`} aria-label={`View ${project.title} case study`} data-project-case-link data-project-index={index}><img src={project.cover} alt={project.coverAlt ?? `${project.title} project preview`} loading="lazy" decoding="async" transition:name={imageTransitionName(project.slug)} transition:animate="initial" /></a> : null}
 					<div>
 						{project.description ? <p>{project.description}</p> : null}
 						{project.impact ? <p class="project-scroller__mobile-impact">{project.impact}</p> : null}
@@ -92,11 +99,16 @@ const supportingFade = fade({ duration: '0.35s' });
 				});
 			};
 
-			const activate = (index: number) => {
-				if (index === activeIndex || !previews[index]) return;
-				activeIndex = index;
+			/* `instant` is set when the activation comes from navigating to a case study rather
+				   than from hovering the list. The browser captures the view-transition snapshot as
+				   soon as the click lands, so the preview has to be fully painted by then rather than
+				   part-way through its 0.25s fade. */
+				const activate = (index: number, instant = false) => {
+					if (index === activeIndex || !previews[index]) return;
+					activeIndex = index;
+					if (instant) scroller.classList.add('project-scroller--instant');
 
-				items.forEach((item, itemIndex) => item.classList.toggle('is-active', itemIndex === index));
+					items.forEach((item, itemIndex) => item.classList.toggle('is-active', itemIndex === index));
 				selectors.forEach((selector, selectorIndex) => {
 					selector.setAttribute('aria-pressed', String(selectorIndex === index));
 				});
@@ -107,7 +119,10 @@ const supportingFade = fade({ duration: '0.35s' });
 					preview.toggleAttribute('inert', !isActive);
 				});
 				syncTransitionScopes(index);
-			};
+					/* Flush the style change so the snapshot sees the final state. The class stays on;
+					   the page is navigating away and hover no longer matters. */
+					if (instant) void scroller.offsetWidth;
+				};
 
 			syncTransitionScopes(activeIndex);
 
@@ -119,8 +134,8 @@ const supportingFade = fade({ duration: '0.35s' });
 
 			caseLinks.forEach((link) => {
 				const index = Number(link.dataset.projectIndex);
-				link.addEventListener('pointerdown', () => activate(index));
-				link.addEventListener('click', () => activate(index));
+				link.addEventListener('pointerdown', () => activate(index, true));
+				link.addEventListener('click', () => activate(index, true));
 			});
 		}
 	}
