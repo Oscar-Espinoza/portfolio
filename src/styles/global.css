@@ -404,6 +404,19 @@ button { font: inherit; }
    `!important` is needed because Astro's own duration lands in a higher-specificity scoped rule. */
 ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 250ms !important; }
 
+/* The cover morph animates a 573x220 box into an 860x428 one, or 860x620 for TSG's taller cover.
+   The UA default sizes each snapshot `inline-size: 100%; block-size: auto`, so old and new keep
+   their own aspect ratios while the group animates to a different one: both overflow or fall short
+   of the box for the whole 250ms. Pinning them to the group and letting `cover` scale them
+   uniformly is what makes it a morph instead of two mismatched images crossfading.
+   The pseudo-element selector takes no wildcard prefix, so a new project needs a line here. */
+::view-transition-old(project-delet-admin-image), ::view-transition-new(project-delet-admin-image),
+::view-transition-old(project-yovivo-image), ::view-transition-new(project-yovivo-image),
+::view-transition-old(project-tsg-proadvisor-image), ::view-transition-new(project-tsg-proadvisor-image) {
+	block-size: 100%;
+	object-fit: cover;
+}
+
 @media (prefers-reduced-motion: reduce) {
 	*, *::before, *::after, ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 	.project-preview { transition: none; }
