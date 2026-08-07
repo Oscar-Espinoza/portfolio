@@ -1,0 +1,74 @@
+---
+/* The whole Yovivo case study turns on one fact: the property catalog lived behind a service
+   Oscar couldn't change. The diagram exists to make that boundary visible without reading the
+   prose. Everything left of the dashed line is his, the box on the right is not.
+   Colours come from the theme tokens so it reads in both light and dark. */
+---
+
+<figure class="case-diagram">
+	<p class="case-diagram__caption">Where the boundary sat</p>
+	<div class="case-diagram__scroll">
+		<svg class="case-diagram__svg" viewBox="0 0 760 250" role="img" aria-labelledby="sbd-title sbd-desc">
+			<title id="sbd-title">Yovivo system boundary</title>
+			<desc id="sbd-desc">
+				The Next.js frontend calls an Express API, which owns PostgreSQL and Stripe. The API reads
+				property listings through a response cache from an external PHP property service of about
+				350,000 listings, maintained by another developer and outside Oscar's control.
+			</desc>
+
+			<!-- Mine / not mine zones -->
+			<rect x="1" y="30" width="497" height="205" rx="14" class="sbd-zone sbd-zone--mine" />
+			<rect x="528" y="30" width="231" height="205" rx="14" class="sbd-zone sbd-zone--theirs" />
+			<text x="16" y="22" class="sbd-zone-label sbd-zone-label--mine">WHAT I OWNED</text>
+			<text x="543" y="22" class="sbd-zone-label">NOT MINE</text>
+
+			<!-- Frontend -->
+			<rect x="24" y="96" width="128" height="56" rx="11" class="sbd-box" />
+			<text x="88" y="119" class="sbd-box-title">Next.js</text>
+			<text x="88" y="136" class="sbd-box-sub">search &amp; results</text>
+
+			<!-- API -->
+			<rect x="196" y="96" width="128" height="56" rx="11" class="sbd-box sbd-box--accent" />
+			<text x="260" y="119" class="sbd-box-title">Express API</text>
+			<text x="260" y="136" class="sbd-box-sub">filtering, auth</text>
+
+			<!-- Postgres + Stripe hang off the API -->
+			<rect x="196" y="180" width="128" height="40" rx="11" class="sbd-box" />
+			<text x="260" y="205" class="sbd-box-title">PostgreSQL</text>
+
+			<rect x="196" y="48" width="128" height="40" rx="11" class="sbd-box" />
+			<text x="260" y="73" class="sbd-box-title">Stripe</text>
+
+			<!-- The cache: the thing that made the boundary survivable -->
+			<rect x="366" y="96" width="112" height="56" rx="11" class="sbd-box sbd-box--accent" />
+			<text x="422" y="119" class="sbd-box-title">Cache</text>
+			<text x="422" y="136" class="sbd-box-sub">supplier responses</text>
+
+			<!-- External service -->
+			<rect x="551" y="88" width="185" height="72" rx="11" class="sbd-box sbd-box--external" />
+			<text x="643" y="112" class="sbd-box-title sbd-box-title--muted">PHP property service</text>
+			<text x="643" y="130" class="sbd-box-sub">~350K listings</text>
+			<text x="643" y="147" class="sbd-box-sub sbd-box-sub--warn">slow · another dev's code</text>
+
+			<!-- Boundary -->
+			<line x1="513" y1="30" x2="513" y2="235" class="sbd-boundary" />
+
+			<!-- Connectors -->
+			<path d="M152 124 H196" class="sbd-link" marker-end="url(#sbd-arrow)" />
+			<path d="M324 124 H366" class="sbd-link" marker-end="url(#sbd-arrow)" />
+			<path d="M478 124 H551" class="sbd-link sbd-link--dashed" marker-end="url(#sbd-arrow)" />
+			<path d="M260 96 V88" class="sbd-link" />
+			<path d="M260 152 V180" class="sbd-link" />
+
+			<defs>
+				<marker id="sbd-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+					<path d="M0 0 L8 4 L0 8 z" class="sbd-arrowhead" />
+				</marker>
+			</defs>
+		</svg>
+	</div>
+	<figcaption class="case-diagram__note">
+		Caching, server-side filtering and debounced input all sat on my side of the dashed line:
+		compensation for a service I couldn’t change.
+	</figcaption>
+</figure>

@@ -4,10 +4,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import ProjectVisual from '../components/ProjectVisual.astro';
 import SocialGrid from '../components/SocialGrid.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
-import { projects, site, skillGroups } from '../data/site';
+import { projects, site } from '../data/site';
 
 const featured = projects.filter((project) => project.featured).slice(0, 2);
-const previewSkills = skillGroups.flatMap((group) => group.skills).slice(0, 5);
+const previewSkills = ['TypeScript', 'NestJS', 'PostgreSQL', 'React', 'AWS'];
 ---
 
 <BaseLayout description="The portfolio of Oscar Espinoza">
@@ -15,7 +15,7 @@ const previewSkills = skillGroups.flatMap((group) => group.skills).slice(0, 5);
 		<section class="bento-grid" aria-label="Portfolio overview">
 			<div class="tile tile--hero">
 				<p class="eyebrow">Portfolio</p>
-				<h1>Hi, I’m {site.name}<span aria-hidden="true"> —</span></h1>
+				<h1>Hi, I’m {site.name}</h1>
 				{site.role ? <p class="hero-copy">{site.role}</p> : null}
 			</div>
 

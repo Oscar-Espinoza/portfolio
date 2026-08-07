@@ -1,0 +1,40 @@
+---
+/* Rendered as a real table rather than an SVG: the content is genuinely tabular (one row per
+   layer, before and after), so this stays readable to screen readers and reflows on narrow
+   screens without any of the text-measurement problems hand-authored SVG labels have. */
+const layers: { layer: string; before: string; after: string; unchanged?: boolean }[] = [
+	{ layer: 'Frontend', before: 'React SPA, no structure', after: 'Next.js' },
+	{ layer: 'Styling', before: 'Bootstrap', after: 'Tailwind CSS' },
+	{ layer: 'API', before: 'Express, no enforced structure', after: 'NestJS, layered modules' },
+	{ layer: 'Database', before: 'MongoDB', after: 'PostgreSQL, normalized' },
+	{ layer: 'Auth', before: 'AWS Cognito', after: 'AWS Cognito', unchanged: true },
+	{ layer: 'Hosting', before: 'One EC2 box, both tiers', after: 'Railway' },
+	{ layer: 'Deploy', before: 'Local build, FTP upload', after: 'GitHub Actions CI/CD' },
+	{ layer: 'Observability', before: 'None', after: 'PostHog, logs, Slack alerts' },
+];
+---
+
+<figure class="case-arch">
+	<table class="case-arch__table">
+		<caption class="case-arch__caption">What changed, layer by layer</caption>
+		<thead>
+			<tr>
+				<th scope="col"><span class="case-arch__sr">Layer</span></th>
+				<th scope="col" class="case-arch__head case-arch__head--before">Inherited</th>
+				<th scope="col" class="case-arch__head case-arch__head--after">Rebuilt</th>
+			</tr>
+		</thead>
+		<tbody>
+			{layers.map((row) => (
+				<tr>
+					<th scope="row" class="case-arch__layer">{row.layer}</th>
+					<td class="case-arch__cell case-arch__cell--before">{row.before}</td>
+					<td class:list={['case-arch__cell', 'case-arch__cell--after', row.unchanged && 'case-arch__cell--same']}>
+						{row.after}
+						{row.unchanged ? <em class="case-arch__same-note">deliberately unchanged</em> : null}
+					</td>
+				</tr>
+			))}
+		</tbody>
+	</table>
+</figure>

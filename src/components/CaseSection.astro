@@ -1,0 +1,9 @@
+---
+interface Props { heading: string }
+const { heading } = Astro.props;
+---
+
+<section class="case-section">
+	<h2 class="case-section__heading">{heading}</h2>
+	<div class="case-section__body"><slot /></div>
+</section>

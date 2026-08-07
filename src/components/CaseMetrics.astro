@@ -1,0 +1,16 @@
+---
+import type { CaseMetric } from '../data/site';
+
+interface Props { metrics: CaseMetric[] }
+const { metrics } = Astro.props;
+---
+
+<ul class="case-metrics">
+	{metrics.map((metric) => (
+		<li class="case-metric">
+			<b class="case-metric__value">{metric.value}</b>
+			<span class="case-metric__label">{metric.label}</span>
+			{metric.note ? <small class="case-metric__note">{metric.note}</small> : null}
+		</li>
+	))}
+</ul>

@@ -1,4 +1,4 @@
-# Oscar Espinoza — Portfolio
+# Oscar Espinoza, Portfolio
 
 Static portfolio built with Astro, Tailwind CSS 4, and Bun. It is designed as a responsive bento grid with system-aware light/dark mode and Astro page transitions.
 
