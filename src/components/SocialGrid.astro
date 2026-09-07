@@ -1,11 +1,12 @@
 ---
+import { Image } from 'astro:assets';
 import { site } from '../data/site';
 ---
 
 <div class="social-grid" aria-label="Social links">
 	{site.socials.map((social) => (
 		<a href={social.url} aria-label={social.label} target="_blank" rel="noreferrer">
-			<img src={social.icon} alt="" data-social={social.label.toLowerCase()} />
+			<Image src={social.icon} width={32} densities={[1, 2]} loading="eager" alt="" data-social={social.label.toLowerCase()} />
 			<span>{social.label}</span>
 		</a>
 	))}

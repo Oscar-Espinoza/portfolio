@@ -24,6 +24,7 @@
 		});
 
 		preference.addEventListener('change', sync);
+		document.addEventListener('astro:before-swap', () => preference.removeEventListener('change', sync), { once: true });
 	}
 
 	document.addEventListener('astro:page-load', setupThemeToggle);

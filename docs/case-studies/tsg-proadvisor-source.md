@@ -108,7 +108,7 @@ What changed, all confirmed by him:
 
 ## 7. Visual proof
 
-- ✅ **Cover image** — `public/images/tsg-proadvisor.webp`, the About page of the marketing site.
+- ✅ **Cover image** — `src/assets/images/tsg-proadvisor.webp`, the About page of the marketing site.
 
 > 🚩 **A mistake worth recording.** The cover was briefly removed on the assumption it showed the
 > learning platform, because the filename (`tsg-proadvisor-learning-platform.webp`) and its

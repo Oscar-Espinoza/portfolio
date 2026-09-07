@@ -1,8 +1,17 @@
+import type { ImageMetadata } from 'astro';
+import portrait from '../assets/images/portrait.webp';
+import setup from '../assets/images/setup.webp';
+import github from '../assets/images/github.webp';
+import linkedin from '../assets/images/linkedin.webp';
+import deletCover from '../assets/images/delet-admin.webp';
+import yovivoCover from '../assets/images/yovivo.webp';
+import tsgCover from '../assets/images/tsg-proadvisor.webp';
+
 /* Long-form case-study content. Every project renders the short summary layout; the ones that
    also set `caseStudy` get the full narrative page instead. */
 export type CaseMetric = { value: string; label: string; note?: string };
 export type CaseBlock = { title: string; body: string };
-export type CaseGallery = { src: string; alt: string; caption?: string };
+export type CaseGallery = { src: ImageMetadata; alt: string; caption?: string };
 
 export type CaseStudy = {
 	problem: { heading: string; body: string[]; aside?: string };
@@ -30,7 +39,7 @@ export type Project = {
 	impact?: string;
 	highlights?: string[];
 	stack?: string[];
-	cover?: string;
+	cover?: ImageMetadata;
 	coverAlt?: string;
 	liveUrl?: string;
 	liveLabel?: string;
@@ -42,7 +51,7 @@ export type Project = {
 	caseStudy?: CaseStudy;
 };
 
-export type AccentImage = { src: string; alt?: string; caption?: string };
+export type AccentImage = { src: ImageMetadata; alt?: string; caption?: string };
 
 export type SkillGroup = { title: string; skills: string[] };
 export type Experience = {
@@ -60,12 +69,12 @@ export const site = {
 	email: 'oscardavid2094@gmail.com',
 	location: undefined,
 	availability: 'Open to new work',
-	portrait: '/images/portrait.webp',
+	portrait: portrait,
 	/* Fills the open bento tile. Swap the file to change it. */
-	accent: { src: '/images/setup.webp', alt: 'My desk setup: three monitors on a standing desk' } as AccentImage | undefined,
+	accent: { src: setup, alt: 'My desk setup: three monitors on a standing desk' } as AccentImage | undefined,
 	socials: [
-		{ label: 'GitHub', url: 'https://github.com/Oscar-Espinoza', icon: '/images/github.webp' },
-		{ label: 'LinkedIn', url: 'https://www.linkedin.com/in/oscar-d-espinoza/', icon: '/images/linkedin.webp' },
+		{ label: 'GitHub', url: 'https://github.com/Oscar-Espinoza', icon: github },
+		{ label: 'LinkedIn', url: 'https://www.linkedin.com/in/oscar-d-espinoza/', icon: linkedin },
 	],
 };
 
@@ -91,7 +100,7 @@ export const projects: Project[] = [
 			'Refactored the backend into a layered architecture and added PostHog, structured logging, and automated Slack alerts for observability.',
 		],
 		stack: ['Next.js', 'NestJS', 'PostgreSQL', 'Railway', 'GitHub Actions', 'PostHog'],
-		cover: '/images/delet-admin.webp',
+		cover: deletCover,
 		/* Points at the public product site, not admin.delet.com: the admin app is behind a login,
 		   so linking it as the primary call to action dead-ends anyone who clicks through. */
 		liveUrl: 'https://delet.com',
@@ -205,7 +214,7 @@ export const projects: Project[] = [
 			'Built search over a 350,000-listing property service owned by another developer, using response caching, server-side filtering and debounced input to take it from multi-second waits to under a second.',
 		],
 		stack: ['Next.js', 'Express.js', 'PostgreSQL', 'NextAuth', 'Stripe'],
-		cover: '/images/yovivo.webp',
+		cover: yovivoCover,
 		liveUrl: 'https://yovivo.com',
 		liveNote: 'The site is still up, but its listing feed no longer returns results.',
 		featured: true,
@@ -314,7 +323,7 @@ export const projects: Project[] = [
 			'Made pricing editable by staff, taking the developer out of the loop for every promotion.',
 		],
 		stack: ['Next.js', 'React', 'Express.js', 'PostgreSQL', 'Zoho API'],
-		cover: '/images/tsg-proadvisor.webp',
+		cover: tsgCover,
 		coverAlt: 'The TSG ProAdvisor About page',
 		liveUrl: 'https://www.tsgproadvisor.com/',
 		liveLabel: 'Visit the site',

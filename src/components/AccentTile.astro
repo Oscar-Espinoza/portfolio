@@ -1,4 +1,5 @@
 ---
+import { Image } from 'astro:assets';
 import type { AccentImage } from '../data/site';
 
 interface Props { image?: AccentImage; class: string }
@@ -7,7 +8,7 @@ const { image, class: className } = Astro.props;
 
 {image ? (
 	<figure class:list={['tile', 'tile--accent', className]}>
-		<img src={image.src} alt={image.alt ?? ''} loading="lazy" />
+		<Image src={image.src} width={560} widths={[280, 560, 840]} sizes="(max-width: 960px) 50vw, 280px" alt={image.alt ?? ''} loading="lazy" />
 		{image.caption ? <figcaption>{image.caption}</figcaption> : null}
 	</figure>
 ) : <div class:list={['tile', 'tile--empty', className]} aria-hidden="true" />}

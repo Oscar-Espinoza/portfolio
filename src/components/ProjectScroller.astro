@@ -1,6 +1,6 @@
 ---
+import { Image } from 'astro:assets';
 import type { Project } from '../data/site';
-import { fade } from 'astro:transitions';
 
 interface Props {
 	projects: Project[];
@@ -8,14 +8,6 @@ interface Props {
 
 const { projects } = Astro.props;
 const projectNumber = (index: number) => String(index + 1).padStart(2, '0');
-const imageTransitionName = (slug: string) => `project-${slug}-image`;
-const titleTransitionName = (slug: string) => `project-${slug}-title`;
-const contextTransitionName = (slug: string) => `project-${slug}-context`;
-const summaryTransitionName = (slug: string) => `project-${slug}-summary`;
-/* 0.25s everywhere. Astro's own fades default to 180ms and the named morph groups fall back to the
-   UA default of 250ms, so a different value here made elements land in visible waves. Must stay in
-   step with the same constant in src/pages/projects/[slug].astro. */
-const supportingFade = fade({ duration: '0.25s' });
 ---
 
 <section class="project-scroller" aria-label="Selected projects" data-project-scroller>
@@ -34,11 +26,8 @@ const supportingFade = fade({ duration: '0.25s' });
 					<a class="project-scroller__arrow" href={`/projects/${project.slug}`} aria-label={`View ${project.title} case study`} data-project-case-link data-project-index={index}>↗</a>
 				</div>
 				<article class="project-scroller__mobile-preview">
-					{/* Shares the panel's transition name so phones get the same cover morph. Safe only
-					    because the panel and this block are `display: none` on opposite sides of the
-					    767px breakpoint, and an element that generates no box gets no
-					    view-transition-name, so the two can never collide. */}
-					{project.cover ? <a class="project-scroller__mobile-image-link" href={`/projects/${project.slug}`} aria-label={`View ${project.title} case study`} data-project-case-link data-project-index={index}><img src={project.cover} alt={project.coverAlt ?? `${project.title} project preview`} loading="lazy" decoding="async" transition:name={imageTransitionName(project.slug)} transition:animate="initial" /></a> : null}
+
+					{project.cover ? <a class="project-scroller__mobile-image-link" href={`/projects/${project.slug}`} aria-label={`View ${project.title} case study`} data-project-case-link data-project-index={index}><Image src={project.cover} width={960} widths={[480, 768, 960]} sizes="(max-width: 767px) calc(100vw - 40px), 580px" alt={project.coverAlt ?? `${project.title} project preview`} loading="lazy" decoding="async" /></a> : null}
 					<div>
 						{project.description ? <p>{project.description}</p> : null}
 						{project.impact ? <p class="project-scroller__mobile-impact">{project.impact}</p> : null}
@@ -53,14 +42,14 @@ const supportingFade = fade({ duration: '0.25s' });
 		{projects.map((project, index) => (
 			<article class:list={['project-preview', { 'is-active': index === 0 }]} id={`project-preview-${project.slug}`} data-project-preview data-project-index={index} data-project-slug={project.slug} aria-hidden={index === 0 ? 'false' : 'true'} inert={index !== 0}>
 				<a class="project-preview__overlay" href={`/projects/${project.slug}`} aria-label={`View ${project.title} case study`} data-project-case-link data-project-index={index}></a>
-				{project.cover ? <div class="project-preview__media" transition:name={imageTransitionName(project.slug)} transition:animate="initial"><img src={project.cover} alt={project.coverAlt ?? `${project.title} project preview`} loading="eager" decoding="async" /></div> : null}
+				{project.cover ? <div class="project-preview__media"><Image src={project.cover} width={960} widths={[480, 768, 960]} sizes="(max-width: 767px) calc(100vw - 40px), 580px" alt={project.coverAlt ?? `${project.title} project preview`} loading="eager" decoding="async" /></div> : null}
 				<div class="project-preview__content">
 					<div class="project-preview__heading">
-						{project.context ? <p class="project-preview__context" transition:name={contextTransitionName(project.slug)}>{project.context}</p> : null}
-						<h2 transition:name={titleTransitionName(project.slug)}>{project.title}</h2>
-						{project.description ? <p class="project-preview__description" transition:name={summaryTransitionName(project.slug)}>{project.description}</p> : null}
+						{project.context ? <p class="project-preview__context">{project.context}</p> : null}
+						<h2>{project.title}</h2>
+						{project.description ? <p class="project-preview__description">{project.description}</p> : null}
 					</div>
-					<div class="project-preview__supporting" transition:animate={supportingFade}>
+					<div class="project-preview__supporting">
 						{project.impact ? <p class="project-preview__impact">{project.impact}</p> : null}
 						{project.highlights?.length ? <ul class="project-preview__highlights">{project.highlights.slice(0, 2).map((highlight) => <li>{highlight}</li>)}</ul> : null}
 						{project.stack?.length ? <ul class="project-preview__stack">{project.stack.map((skill) => <li>{skill}</li>)}</ul> : null}
@@ -73,73 +62,28 @@ const supportingFade = fade({ duration: '0.25s' });
 </section>
 
 <script>
-	const initialiseProjectScrollers = () => {
-		const scrollers = document.querySelectorAll<HTMLElement>('[data-project-scroller]');
-
-		for (const scroller of scrollers) {
-			if (scroller.dataset.projectScrollerReady) continue;
-			scroller.dataset.projectScrollerReady = 'true';
-			const items = Array.from(scroller.querySelectorAll<HTMLElement>('[data-project-item]'));
-			const previews = Array.from(scroller.querySelectorAll<HTMLElement>('[data-project-preview]'));
-			const selectors = Array.from(scroller.querySelectorAll<HTMLButtonElement>('[data-project-select]'));
-			const caseLinks = Array.from(scroller.querySelectorAll<HTMLAnchorElement>('[data-project-case-link]'));
-			const transitionScopes = previews.map((preview) => Array.from(preview.querySelectorAll<HTMLElement>('[data-astro-transition-scope], [data-project-transition-scope]')).map((element) => {
-				const scope = element.getAttribute('data-astro-transition-scope') ?? element.getAttribute('data-project-transition-scope');
-				if (scope) element.setAttribute('data-project-transition-scope', scope);
-				return { element, scope };
-			}));
-			let activeIndex = Math.max(0, items.findIndex((item) => item.classList.contains('is-active')));
-
-			const syncTransitionScopes = (index: number) => {
-				transitionScopes.forEach((scopes, previewIndex) => {
-					scopes.forEach(({ element, scope }) => {
-						if (previewIndex === index && scope) element.setAttribute('data-astro-transition-scope', scope);
-						else element.removeAttribute('data-astro-transition-scope');
-					});
-				});
-			};
-
-			/* `instant` is set when the activation comes from navigating to a case study rather
-				   than from hovering the list. The browser captures the view-transition snapshot as
-				   soon as the click lands, so the preview has to be fully painted by then rather than
-				   part-way through its 0.25s fade. */
-				const activate = (index: number, instant = false) => {
-					if (index === activeIndex || !previews[index]) return;
-					activeIndex = index;
-					if (instant) scroller.classList.add('project-scroller--instant');
-
-					items.forEach((item, itemIndex) => item.classList.toggle('is-active', itemIndex === index));
-				selectors.forEach((selector, selectorIndex) => {
-					selector.setAttribute('aria-pressed', String(selectorIndex === index));
-				});
-				previews.forEach((preview, previewIndex) => {
-					const isActive = previewIndex === index;
-					preview.classList.toggle('is-active', isActive);
-					preview.setAttribute('aria-hidden', String(!isActive));
-					preview.toggleAttribute('inert', !isActive);
-				});
-				syncTransitionScopes(index);
-					/* Flush the style change so the snapshot sees the final state. The class stays on;
-					   the page is navigating away and hover no longer matters. */
-					if (instant) void scroller.offsetWidth;
-				};
-
-			syncTransitionScopes(activeIndex);
-
-			selectors.forEach((selector, index) => {
-				selector.addEventListener('pointerenter', () => activate(index));
-				selector.addEventListener('focus', () => activate(index));
-				selector.addEventListener('click', () => activate(index));
-			});
-
-			caseLinks.forEach((link) => {
-				const index = Number(link.dataset.projectIndex);
-				link.addEventListener('pointerdown', () => activate(index, true));
-				link.addEventListener('click', () => activate(index, true));
-			});
-		}
-	}
-
-	initialiseProjectScrollers();
-	document.addEventListener('astro:page-load', initialiseProjectScrollers);
+ function setupProjectScroller() {
+ const scroller = document.querySelector<HTMLElement>('[data-project-scroller]');
+ if (scroller && !scroller.dataset.ready) {
+  scroller.dataset.ready = 'true';
+  const items = [...scroller.querySelectorAll<HTMLElement>('[data-project-item]')];
+  const previews = [...scroller.querySelectorAll<HTMLElement>('[data-project-preview]')];
+  const selectors = [...scroller.querySelectorAll<HTMLButtonElement>('[data-project-select]')];
+  const activate = (index: number) => {
+   items.forEach((item, i) => item.classList.toggle('is-active', i === index));
+   selectors.forEach((selector, i) => selector.setAttribute('aria-pressed', String(i === index)));
+   previews.forEach((preview, i) => {
+    preview.classList.toggle('is-active', i === index);
+    preview.setAttribute('aria-hidden', String(i !== index));
+    preview.toggleAttribute('inert', i !== index);
+   });
+  };
+  const selected = new URLSearchParams(location.search).get('project');
+  activate(Math.max(0, items.findIndex(item => item.dataset.projectSlug === selected)));
+  selectors.forEach((selector, index) => {
+   for (const event of ['pointerenter', 'focus', 'click']) selector.addEventListener(event, () => activate(index));
+  });
+ }
+ }
+ document.addEventListener('astro:page-load', setupProjectScroller);
 </script>

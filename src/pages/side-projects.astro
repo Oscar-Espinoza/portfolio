@@ -1,0 +1,16 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SideProjectVisual from '../components/SideProjectVisual.astro';
+import { sideProjects } from '../data/side-projects';
+---
+<BaseLayout title="Side projects | Oscar Espinoza" description="Eight independent explorations in useful software, connected AI, and playful systems.">
+ <main class="inner-page side-index">
+  <a class="back-link" href="/">← Home</a>
+  <header class="page-heading expressive-heading"><p class="eyebrow">Independent explorations / 01—08</p><h1>Side projects</h1><p>Useful tools. Playful systems.<br />Ideas taken far enough to learn from.</p></header>
+  <div class="side-gallery">{sideProjects.map((project,i) => <a class="side-card" href={`/side-projects/${project.slug}`}>
+   <SideProjectVisual project={project} />
+   <div class="side-card__body"><span class="eyebrow">0{i+1} / {project.stack.slice(0,2).join(' + ')}</span><h2>{project.title}<span aria-hidden="true">↗</span></h2><p>{project.description}</p><ul class="tool-tags">{project.stack.slice(0,4).map(tool => <li>{tool}</li>)}</ul></div>
+  </a>)}</div>
+  <footer class="side-footer"><a href="/projects">Selected projects ↗</a><a href="/skills">What I build with ↗</a></footer>
+ </main>
+</BaseLayout>

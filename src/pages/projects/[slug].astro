@@ -1,6 +1,6 @@
 ---
+import { Image } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { fade } from 'astro:transitions';
 import { projects, type Project } from '../../data/site';
 import CaseSection from '../../components/CaseSection.astro';
 import CaseMetrics from '../../components/CaseMetrics.astro';
@@ -12,13 +12,6 @@ export function getStaticPaths() {
 }
 
 const { project } = Astro.props as { project: Project };
-const imageTransitionName = `project-${project.slug}-image`;
-const titleTransitionName = `project-${project.slug}-title`;
-const contextTransitionName = `project-${project.slug}-context`;
-const summaryTransitionName = `project-${project.slug}-summary`;
-/* Keep in step with the same constant in src/components/ProjectScroller.astro. Both sides of the
-   navigation have to animate for the same duration or the transition arrives in stages. */
-const supportingFade = fade({ duration: '0.25s' });
 const coverAlt = project.coverAlt ?? `${project.title} project preview`;
 const liveLabel = project.liveLabel ?? 'Visit project';
 /* The narrative supersedes the summary blocks rather than sitting alongside them: `impact` and
@@ -29,25 +22,28 @@ const study = project.caseStudy;
 
 <BaseLayout title={`${project.title} | Oscar Espinoza`} description={project.description ?? `Case study for ${project.title}`}>
 	<main class="inner-page project-case">
-		<a class="back-link" href={`/projects?project=${project.slug}`} transition:animate={supportingFade}>← All projects</a>
+		<nav class="page-navigation" aria-label="Page navigation">
+			<a class="back-link" href="/">← Home</a>
+			<a class="back-link" href={`/projects?project=${project.slug}`}>← All projects</a>
+		</nav>
 		<article>
 			<header class="project-case__heading">
-				{project.context ? <p class="project-card__context" transition:name={contextTransitionName}>{project.context}</p> : null}
-				<h1 transition:name={titleTransitionName}>{project.title}</h1>
-				{project.role ? <p class="project-case__role" transition:animate={supportingFade}>{project.role}</p> : null}
-				{project.description ? <p class="project-case__description" transition:name={summaryTransitionName}>{project.description}</p> : null}
-				{project.liveUrl ? <a class="project-case__external" href={project.liveUrl} target="_blank" rel="noreferrer" transition:animate={supportingFade}>{liveLabel} <span aria-hidden="true">↗</span></a> : null}
-				{project.liveNote ? <p class="project-case__live-note" transition:animate={supportingFade}>{project.liveNote}</p> : null}
+				{project.context ? <p class="project-card__context">{project.context}</p> : null}
+				<h1>{project.title}</h1>
+				{project.role ? <p class="project-case__role">{project.role}</p> : null}
+				{project.description ? <p class="project-case__description">{project.description}</p> : null}
+				{project.liveUrl ? <a class="project-case__external" href={project.liveUrl} target="_blank" rel="noreferrer">{liveLabel} <span aria-hidden="true">↗</span></a> : null}
+				{project.liveNote ? <p class="project-case__live-note">{project.liveNote}</p> : null}
 			</header>
 			{project.cover ? (
-				<figure class="project-case__media" transition:name={imageTransitionName} transition:animate="initial">
+				<figure class="project-case__media">
 					{project.liveUrl
-						? <a class="project-case__media-link" href={project.liveUrl} target="_blank" rel="noreferrer" aria-label={`${liveLabel} (opens in a new tab)`}><img src={project.cover} alt={coverAlt} /></a>
-						: <img src={project.cover} alt={coverAlt} />}
+						? <a class="project-case__media-link" href={project.liveUrl} target="_blank" rel="noreferrer" aria-label={`${liveLabel} (opens in a new tab)`}><Image src={project.cover} width={1720} widths={[480, 860, 1280, 1720]} sizes="(max-width: 900px) calc(100vw - 40px), 860px" loading="eager" alt={coverAlt} /></a>
+						: <Image src={project.cover} width={1720} widths={[480, 860, 1280, 1720]} sizes="(max-width: 900px) calc(100vw - 40px), 860px" loading="eager" alt={coverAlt} />}
 				</figure>
 			) : null}
 			{study ? (
-				<div class="case-study" transition:animate={supportingFade}>
+				<div class="case-study">
 					<CaseMetrics metrics={study.results.metrics} />
 
 					<CaseSection heading={study.problem.heading}>
@@ -108,7 +104,7 @@ const study = project.caseStudy;
 							<div class="case-gallery">
 								{study.gallery.map((shot) => (
 									<figure class="case-gallery__item">
-										<img src={shot.src} alt={shot.alt} loading="lazy" />
+										<Image src={shot.src} width={860} widths={[430, 860]} sizes="(max-width: 767px) calc(100vw - 40px), 430px" alt={shot.alt} loading="lazy" />
 										{shot.caption ? <figcaption>{shot.caption}</figcaption> : null}
 									</figure>
 								))}
@@ -126,7 +122,7 @@ const study = project.caseStudy;
 					) : null}
 				</div>
 			) : (
-				<div class="project-case__details" transition:animate={supportingFade}>
+				<div class="project-case__details">
 					{project.impact ? <section><p class="project-case__eyebrow">Impact</p><p class="project-case__impact">{project.impact}</p></section> : null}
 					{project.highlights?.length ? <section><p class="project-case__eyebrow">What I worked on</p><ul class="project-highlights">{project.highlights.map((highlight) => <li>{highlight}</li>)}</ul></section> : null}
 					{project.stack?.length ? <section><p class="project-case__eyebrow">Stack</p><ul class="project-case__stack">{project.stack.map((skill) => <li>{skill}</li>)}</ul></section> : null}

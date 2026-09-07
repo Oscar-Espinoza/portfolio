@@ -1,4 +1,5 @@
 ---
+import { Image } from 'astro:assets';
 import type { Project } from '../data/site';
 
 interface Props { project?: Project; index: number }
@@ -8,7 +9,7 @@ const label = project?.shortContext ?? project?.context;
 
 {project ? (
 	<a class:list={['project-visual', `project-visual--${index}`]} href={`/projects/${project.slug}`} aria-label={`View ${project.title}`}>
-		{project.cover ? <img src={project.cover} alt="" loading="eager" /> : null}
+		{project.cover ? <Image src={project.cover} width={400} widths={[200, 400]} sizes="(max-width: 960px) 60vw, 200px" alt="" loading="eager" /> : null}
 		{label ? <span class="project-visual__context">{label}</span> : null}
 		{project.metric ? (
 			<p class="project-visual__metric">

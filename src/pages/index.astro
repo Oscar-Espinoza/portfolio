@@ -1,9 +1,11 @@
 ---
+import { Image } from 'astro:assets';
 import AccentTile from '../components/AccentTile.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProjectVisual from '../components/ProjectVisual.astro';
 import SocialGrid from '../components/SocialGrid.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
+import { sideProjects } from '../data/side-projects';
 import { projects, site } from '../data/site';
 
 const featured = projects.filter((project) => project.featured).slice(0, 2);
@@ -25,7 +27,7 @@ const previewSkills = ['TypeScript', 'NestJS', 'PostgreSQL', 'React', 'AWS'];
 			<div class="tile tile--socials"><SocialGrid /></div>
 
 			<div class:list={['tile', 'tile--portrait', !site.portrait && 'tile--empty']}>
-				{site.portrait ? <img src={site.portrait} alt={`Portrait of ${site.name}`} /> : null}
+				{site.portrait ? <Image src={site.portrait} width={400} widths={[200, 400, 600]} sizes="(max-width: 960px) 50vw, 200px" loading="eager" alt={`Portrait of ${site.name}`} /> : null}
 			</div>
 
 			<div class="tile tile--about">
@@ -44,17 +46,16 @@ const previewSkills = ['TypeScript', 'NestJS', 'PostgreSQL', 'React', 'AWS'];
 
 			<a class="tile tile--skills route-tile" href="/skills">
 				<span class="eyebrow">Stack</span>
-				<span>Skills</span>
+				<span>What I build with</span>
 				{previewSkills.length ? <small>{previewSkills.join(' · ')}</small> : null}
 				<b aria-hidden="true">↗</b>
 			</a>
 
-			{site.availability ? (
-				<div class="tile tile--status">
-					<span class="eyebrow">Status</span>
-					<p class="status-line"><span class="status-dot" aria-hidden="true"></span>{site.availability}</p>
-				</div>
-			) : <div class="tile tile--empty tile--open-bottom" aria-hidden="true" />}
+			<a class="tile tile--status side-projects-tile" href="/side-projects">
+                <span class="eyebrow">Explore</span>
+                <span>Side projects</span>
+                <small>{sideProjects.length} projects <b aria-hidden="true">↗</b></small>
+            </a>
 
 			<div class="tile tile--theme"><ThemeToggle /></div>
 

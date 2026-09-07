@@ -391,8 +391,8 @@ wider than the text column so they read as visual anchors.
 
 ### 3.6 Assets
 
-- Screenshots go to `public/images/delet-admin-<n>.webp`, matching the flat
-  `filename === slug` convention in `public/images/`. **Blocked on Oscar supplying them** — the
+- Screenshots go to `src/assets/images/delet-admin-<n>.webp`, matching the flat
+  `filename === slug` convention in `src/assets/images/`. **Blocked on Oscar supplying them** — the
   `gallery` field is optional, so ship without it and add later.
 - Consider deleting the two orphaned files with no project entry: `arturo-michailena.webp`,
   `yariga-rest-api.webp`.

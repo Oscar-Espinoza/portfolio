@@ -1,0 +1,17 @@
+---
+import { Image } from 'astro:assets';
+import type { SideProject } from '../data/side-projects';
+interface Props { project: SideProject; detail?: boolean; }
+const { project, detail = false } = Astro.props;
+---
+<div class:list={['side-visual', `side-visual--${project.visual}`]}>
+ {project.cover ? <Image src={project.cover} alt={project.coverAlt ?? `${project.title} preview`} loading={detail ? "eager" : "lazy"} width={1440} widths={[480, 768, 1024, 1440]} sizes={detail ? "(max-width: 1064px) calc(100vw - 40px), 1024px" : "(max-width: 767px) calc(100vw - 40px), (max-width: 1064px) calc((100vw - 60px) / 2), 502px"} /> :
+ <div class="illustration" aria-hidden="true">
+  <span class="illustration__label">{project.visual === 'monitor' ? 'Observation log' : project.visual === 'guide' ? 'Engineering / Field notes' : project.context}</span>
+  {project.visual === 'monitor' ? <div class="trace">{Array.from({length: 32}, (_, i) => <i style={`--bar: ${[32,48,40,64,36,44,90,54][i % 8]}%`}></i>)}</div> :
+   project.visual === 'cards' ? <div class="playing-cards"><b>7</b><b>↻</b><b>4</b></div> :
+   project.visual === 'guide' ? <div class="document-art"><strong>PostgreSQL<br /><em>& MongoDB</em></strong><span>Models · Queries · Trade-offs</span></div> :
+   <div class="connected-art">{project.visualLabels.map((label,i) => <div><small>0{i+1}</small><strong>{label}</strong>{i < 2 && <span>↓</span>}</div>)}</div>}
+  <span class="illustration__caption">Concept illustration</span>
+ </div>}
+</div>

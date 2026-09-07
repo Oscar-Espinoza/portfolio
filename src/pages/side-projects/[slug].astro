@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SideProjectVisual from '../../components/SideProjectVisual.astro';
+import { sideProjects } from '../../data/side-projects';
+export function getStaticPaths() { return sideProjects.map((project,index) => ({ params: { slug: project.slug }, props: { project, index } })); }
+const { project, index } = Astro.props;
+const next = sideProjects[(index + 1) % sideProjects.length];
+---
+<BaseLayout title={`${project.title} | Oscar Espinoza`} description={project.description}>
+ <main class="inner-page side-detail">
+  <nav class="page-navigation" aria-label="Page navigation">
+   <a class="back-link" href="/">← Home</a>
+   <a class="back-link" href="/side-projects">← Side projects</a>
+  </nav>
+  <header class="page-heading expressive-heading"><p class="eyebrow">Side project / 0{index+1}</p><h1>{project.title}</h1><p>{project.context}</p></header>
+  <SideProjectVisual project={project} detail />
+  <div class="side-detail__grid">
+   <section class="detail-overview"><p class="eyebrow">Overview</p><h2>{project.description}</h2><div class="project-links">{project.repoUrl && <a href={project.repoUrl}>GitHub ↗</a>}{project.liveUrl && <a href={project.liveUrl}>{project.liveLabel} ↗</a>}</div></section>
+   <section class="detail-capabilities"><h2>Key capabilities</h2><ul>{project.capabilities.map(text => <li>{text}</li>)}</ul></section>
+   <section class="detail-decisions"><p class="eyebrow">Under the hood</p><h2>Technical decisions</h2><div>{project.decisions.map(decision => <article><h3>{decision.title}</h3><p>{decision.body}</p></article>)}</div></section>
+   <section class="detail-limits"><h2>Current limitations</h2><p>{project.limitations}</p></section>
+   <section class="detail-stack"><h2>Stack</h2><ul class="tool-tags">{project.stack.map(tool => <li>{tool}</li>)}</ul></section>
+  </div>
+  <footer class="side-footer"><a href="/side-projects">← All side projects</a><a href={`/side-projects/${next.slug}`}>Next / {next.title} →</a></footer>
+ </main>
+</BaseLayout>

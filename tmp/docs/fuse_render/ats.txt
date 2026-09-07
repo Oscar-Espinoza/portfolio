@@ -1,0 +1,61 @@
+Oscar Espinoza
+Full-Stack Software Engineer
+oscardavid2094@gmail.com | +54 11 6486 1139 | linkedin.com/in/oscar-d-espinoza
+
+EXPERIENCE
+Delet | Full-Stack Product Engineer
+
+Mar 2024 - Aug 2026
+
+- Owned customer and property-operations features end to end, from discovery and architecture through deployment, monitoring, and production iteration.
+- Built tenant-scoped RAG analytics in TypeScript/Node.js with pgvector and provider-flexible OpenAI routing; deterministic controls enforced exact
+metrics and permissions.
+- Built incident-remediation agents connecting Slack alerts and tickets through structured tool calls, retries, and safe stops; ran Jest/Playwright tests,
+captured Better Stack traces, evaluated regressions, and opened human-reviewed PRs.
+- Rebuilt the platform with Next.js, NestJS, and PostgreSQL, cutting infrastructure cost by ~90% and key queries from 10+ seconds to ~1 second; added
+CI/CD and observability.
+- Delivered identity verification, booking, time-limited access control, and third-party workflows for property operations.
+
+DevLabs | Full-Stack Engineer
+
+Feb 2022 - Feb 2024
+
+- Owned a Next.js, Express, PostgreSQL, and REST product spanning search, accounts, booking, and a 350K-listing third-party catalog.
+- Built event-driven Stripe webhooks, checkout, refunds, and multicurrency payments; reduced observed search waits from multiple seconds to under one
+second.
+
+TSG ProAdvisor | Full-Stack Engineer
+
+Jan 2021 - Feb 2022
+
+- Built Next.js, Express, and PostgreSQL sales workflows with Zoho lead integration, online payments, and operator-managed pricing.
+
+Buenos Aires City Government | Functional Analyst
+
+Jan 2020 - Dec 2020
+
+- Translated stakeholder needs into requirements and coordinated business and technical teams around operational constraints.
+
+SOFTWARE PROJECTS
+DevPulse | GitHub repository
+- FastAPI/PostgreSQL uptime and latency monitoring API with API-key isolation, recurring APScheduler jobs, result history, statistics, quotas, and
+structured logging.
+- Used SQLAlchemy, Alembic, httpx, pytest, and async tests covering scheduling, failures, authorization, and incident aggregation.
+
+Ledger | GitHub repository
+- Django group-expense application with authenticated group workflows and equal, exact, and percentage splits using Decimal-exact rounding.
+- Implemented greedy settlement suggestions and Django tests; packaged with Docker for Render and Neon PostgreSQL.
+
+SKILLS
+Languages/Frontend: TypeScript, Python, React, Next.js, React Query, Zustand
+Backend/Data: Node.js, NestJS, Express, FastAPI, Django, REST APIs, PostgreSQL, SQLAlchemy, pgvector
+Production AI: OpenAI, RAG, prompt engineering, structured outputs/tool calling, multi-agent workflows, custom evaluations, human-in-the-loop guardrails
+Delivery/Quality: AWS, Railway, Render, GitHub Actions, CI/CD, Docker, Jest, Playwright, pytest, Better Stack, PostHog
+
+EDUCATION
+Universidad de Nueva Esparta | B.Sc. Computer Science
+Microverse | Full Stack Software Engineering Program
+
+2012 - 2018
+
+
