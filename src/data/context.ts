@@ -18,7 +18,7 @@ export function buildContext(): string {
 	stages.forEach((stage, index) => add(`${index + 1}. ${stage.name}: ${stage.text}`));
 	add(`He works with models from ${providers}.`, `Measured: in a blind re-review of ${review.tickets} past tickets, each AI reviewer blocked on only ${review.blocked} of ${review.knownBugs} known bugs. The two-reviewer rule that followed has not been re-measured.`, '');
 
-	add(`## ${patterns.length} recurring agent failure patterns audited across 8 repos`, patterns.map((pattern) => pattern.name.toLowerCase()).join('; ') + '.', '');
+	add(`## ${patterns.length} recurring agent failure patterns audited across 8 repos`, patterns.map((pattern) => pattern.name).join('; ') + '.', '');
 
 	add('## Receipts and measured speed-ups');
 	const [intro, found, fixed, guarded] = raceSteps;
@@ -44,7 +44,9 @@ export function buildContext(): string {
 	add('## Builds (his own projects)');
 	for (const build of builds) {
 		const links = [build.repoUrl && `repo: ${build.repoUrl}`, build.liveUrl && (build.slug === 'tendo' ? `${build.liveUrl} (coming-soon page)` : `live: ${build.liveUrl}`)].filter(Boolean).join(' | ');
-		add(`- ${build.title}: ${build.line} ${build.status}.${links ? ` (${links})` : ''} ${SITE_URL}/side-projects/${build.slug}`);
+		const own = build.slug === 'tendo' ? ' His own product.' : '';
+		const facts = build.facts?.length ? ` ${build.facts.map((fact) => `${fact.value} ${fact.label}`).join('; ')}.` : '';
+		add(`- ${build.title}: ${build.line} ${build.status}.${own}${facts}${links ? ` (${links})` : ''} ${SITE_URL}/side-projects/${build.slug}`);
 	}
 	add('');
 

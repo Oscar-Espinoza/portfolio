@@ -441,7 +441,7 @@ html:has(.rail) .guide-popover { left: 268px; bottom: 12px; }
 .contact-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; scroll-margin-top: 8px; }
 .ink-panel { display: grid; align-content: space-between; gap: 16px; background: var(--ink); color: var(--bg); border-color: var(--ink); }
 .ink-panel .eyebrow { color: inherit; opacity: .68; }
-.contact-email { margin-top: 12px; font-size: clamp(19px, 2.2vw, 27px); font-weight: 600; letter-spacing: -.025em; overflow-wrap: anywhere; }
+.ink-email { margin-top: 12px; font-size: clamp(19px, 2.2vw, 27px); font-weight: 600; letter-spacing: -.025em; overflow-wrap: anywhere; }
 .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
 .action-btn {
 	display: inline-flex; align-items: center; justify-content: center; gap: 6px;

@@ -45,9 +45,10 @@ button { font: inherit; }
 .tile { padding: 28px; }
 .tile--empty, .project-visual--empty { background: var(--surface-soft); opacity: .32; }
 .eyebrow { margin: 0 0 18px; color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; }
-.tile--hero { grid-column: span 5; display: flex; flex-direction: column; justify-content: center; }
-.tile--hero h1 { max-width: 440px; margin: 0; font-size: clamp(2rem, 4vw, 2.6rem); font-weight: 500; letter-spacing: -.065em; line-height: .98; }
+.tile--hero { grid-column: span 5; display: flex; flex-direction: column; justify-content: center; padding: 20px 24px; }
+.tile--hero h1 { max-width: 440px; margin: 0; font-size: clamp(1.45rem, 2.1vw, 1.75rem); font-weight: 500; letter-spacing: -.065em; line-height: .98; }
 .hero-copy, .tile--about > p:not(.eyebrow) { max-width: 30ch; margin: 20px 0 0; color: var(--muted); font-size: 1rem; line-height: 1.55; }
+.tile--hero .hero-copy { max-width: none; margin-top: 10px; font-size: .92rem; line-height: 1.4; }
 .muted { color: var(--muted); }
 .project-visual { grid-column: span 2; position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; min-height: 0; padding: 18px; isolation: isolate; background: linear-gradient(155deg, color-mix(in srgb, var(--accent) 13%, var(--surface)), var(--surface)); transition: transform .24s ease, border-color .24s ease; }
 .project-visual:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--accent) 60%, var(--line)); }
@@ -127,7 +128,8 @@ button { font: inherit; }
 	.theme-icon--dark { right: 12px; }
 	.tile--socials { grid-column: 3 / span 4; grid-row: 1; padding: 8px; }
 	.tile--hero { grid-column: 1 / span 6; grid-row: 2; }
-	.tile--hero h1 { font-size: clamp(2rem, 10vw, 2.6rem); }
+	.tile--hero { padding: 16px 18px; }
+	.tile--hero h1 { font-size: clamp(1.45rem, 6.4vw, 1.9rem); }
 	.tile--portrait, .tile--accent { padding: 0; }
 	.tile--portrait { grid-column: 1 / span 3; grid-row: 3; }
 	.tile--open { grid-column: 4 / span 3; grid-row: 3; }
