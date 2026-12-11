@@ -61,7 +61,6 @@
 	background: var(--card);
 	box-shadow: 0 0 0 1px var(--line), var(--shadow);
 }
-::view-transition-group(*.ink) { background: var(--ink); box-shadow: var(--shadow); }
 ::view-transition-image-pair(morph) { isolation: auto; }
 ::view-transition-old(morph), ::view-transition-new(morph) {
 	width: 100%; height: 100%;

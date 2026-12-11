@@ -225,7 +225,7 @@ document.addEventListener('keydown', (event) => {
      lingering on top of the new page;
    - the morph is a container transform (the group is the card; snapshots keep their pixel size), see shell.css.
    --------------------------------------------------------------------------------------------------------------- */
-type Pair = { src: string; dst: string; ink?: boolean };
+type Pair = { src: string; dst: string };
 
 const trim = (path: string) => path.replace(/\/$/, '') || '/';
 
@@ -266,14 +266,12 @@ function pairFor(from: URL, to: URL): Pair | null {
 	return null;
 }
 
-function nameMorph(el: HTMLElement, ink?: boolean) {
+function nameMorph(el: HTMLElement) {
 	el.style.viewTransitionName = 'morph';
-	el.style.setProperty('view-transition-class', ink ? 'ink' : '');
 }
 function clearMorph(scope: ParentNode = document) {
 	for (const el of $$<HTMLElement>('[style*="view-transition-name"]', scope)) {
 		el.style.viewTransitionName = '';
-		el.style.removeProperty('view-transition-class');
 	}
 }
 
@@ -285,6 +283,7 @@ document.addEventListener('astro:before-preparation', (event) => {
 	const prep = event as Event & { from: URL; to: URL; navigationType: string; loader: () => Promise<void>; newDocument: Document };
 	clearMorph();
 	setGuideOpen(false);
+	if ($('#agent-curtain')?.hidden === false) void setAgentView(false);
 	lastNavigationType = prep.navigationType;
 	const stage = $('.stage');
 	if (stage) scrollMemo.set(prep.from.pathname + prep.from.search, stage.scrollTop);
@@ -298,8 +297,8 @@ document.addEventListener('astro:before-preparation', (event) => {
 		const src = $(pair.src);
 		const dst = prep.newDocument.querySelector<HTMLElement>(pair.dst);
 		if (src && dst && isVisible(src)) {
-			nameMorph(src, pair.ink);
-			nameMorph(dst, pair.ink);
+			nameMorph(src);
+			nameMorph(dst);
 		}
 	};
 });
