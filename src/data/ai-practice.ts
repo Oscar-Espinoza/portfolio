@@ -4,7 +4,7 @@
    Sources checked on 2026-12-11:
    - Tendo: tendo-platform repo (private): migrations, STATUS.md, speed report.
    - Review experiment: tendo-platform review-eval REPORT.md (local, 2026-11-17).
-   - Mistake audit and guardrails: local claude-patterns REPORT.md, GUARDRAILS.md and the guardrails README.
+   - Mistake audit and guardrails: local failure-pattern REPORT.md, GUARDRAILS.md and the guardrails README.
    Models: Oscar works with Anthropic, OpenAI and Google models. The site names providers and roles, never
    specific models or versions, and shows no cost comparison. */
 
