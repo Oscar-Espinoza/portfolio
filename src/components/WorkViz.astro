@@ -81,10 +81,11 @@ const swaps = [
 
 {kind === 'current' && (
 	<>
-		<h4>Alongside the role</h4>
-		<a class="now-card now-card--link" href="/side-projects/tendo">
-			<div><strong>Tendo</strong><small>My own product · pre-launch · private repo</small></div>
-			<span class="arrow-badge" aria-hidden="true">↗</span>
-		</a>
+		<h4>The stack Go Nimbly builds for clients</h4>
+		<ol class="layer-stack">
+			{['Systems of record', 'Integrations', 'Engagement and execution', 'Revenue intelligence', 'AI orchestration'].map((layer, i) => (
+				<li style={`--i:${i}`}><b>{String(i + 1).padStart(2, '0')}</b>{layer}</li>
+			))}
+		</ol>
 	</>
 )}

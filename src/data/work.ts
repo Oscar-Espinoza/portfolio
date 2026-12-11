@@ -83,10 +83,11 @@ export const jobs: Job[] = [
 		org: 'Go Nimbly',
 		years: '2026–now',
 		full: 'Go Nimbly',
-		// From his LinkedIn profile, which lists no duties: title, period and tags only. Do not add a description.
+		// Title and period from his LinkedIn, which lists no duties. The company line is from gonimbly.com (Dec 2026);
+		// don't add duties or a ranking without Oscar's confirmation.
 		role: 'Full-stack software engineer · remote',
 		period: 'Sep 2026 – now',
-		what: '',
+		what: 'A San Francisco RevOps agency that builds AI-enabled go-to-market systems for SaaS companies, from CRM and data foundations to agents that work across the stack.',
 		stack: ['TypeScript', 'Full-stack development'],
 		more: [],
 		current: true,

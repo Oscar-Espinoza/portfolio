@@ -48,13 +48,13 @@
 .stage { view-transition-name: stage; }
 .rail { view-transition-name: rail; }
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
-::view-transition-old(stage), ::view-transition-old(home) { animation: vt-out .14s cubic-bezier(.4, 0, 1, 1) both; }
-::view-transition-new(stage), ::view-transition-new(home) { animation: vt-in .32s var(--ease) .13s both; }
+::view-transition-old(stage), ::view-transition-old(home) { animation: vt-out .1s cubic-bezier(.4, 0, 1, 1) both; }
+::view-transition-new(stage), ::view-transition-new(home) { animation: vt-in .22s var(--ease) .09s both; }
 ::view-transition-old(rail), ::view-transition-new(rail) { animation: none; mix-blend-mode: normal; }
-::view-transition-old(rail):only-child, ::view-transition-old(nav-pill):only-child { animation: vt-out .14s linear both; }
-::view-transition-new(rail):only-child, ::view-transition-new(nav-pill):only-child { animation: vt-fade .22s linear .1s both; }
+::view-transition-old(rail):only-child, ::view-transition-old(nav-pill):only-child { animation: vt-out .1s linear both; }
+::view-transition-new(rail):only-child, ::view-transition-new(nav-pill):only-child { animation: vt-fade .16s linear .07s both; }
 ::view-transition-group(morph) {
-	animation-duration: .46s;
+	animation-duration: .32s;
 	animation-timing-function: cubic-bezier(.2, .85, .25, 1);
 	overflow: clip;
 	border-radius: var(--radius-lg);
@@ -67,15 +67,15 @@
 	object-fit: none; object-position: 0 0;
 	mix-blend-mode: normal;
 }
-::view-transition-old(morph) { animation: vt-out .11s linear both; }
-::view-transition-new(morph) { animation: vt-fade .22s linear .09s both; }
-::view-transition-group(nav-pill) { animation-duration: .3s; animation-timing-function: var(--ease); }
+::view-transition-old(morph) { animation: vt-out .08s linear both; }
+::view-transition-new(morph) { animation: vt-fade .16s linear .06s both; }
+::view-transition-group(nav-pill) { animation-duration: .22s; animation-timing-function: var(--ease); }
 @keyframes vt-out { to { opacity: 0; } }
 @keyframes vt-fade { from { opacity: 0; } }
 @keyframes vt-in { from { opacity: 0; transform: translateY(8px); } }
 /* In-page swaps (a role on the timeline, a build filter) use no view transition, only this small fade-up. */
-.job-card.is-active > *, .b-card:not([hidden]) { animation: fade-up .32s var(--ease) both; }
-.job-card.is-active > * + * { animation-delay: .05s; }
+.job-card.is-active > *, .b-card:not([hidden]) { animation: fade-up .22s var(--ease) both; }
+.job-card.is-active > * + * { animation-delay: .03s; }
 @keyframes fade-up { from { opacity: 0; transform: translateY(6px); } }
 @media (prefers-reduced-motion: reduce) {
 	::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
@@ -532,12 +532,6 @@ details.more li::before { content: ""; position: absolute; left: 0; top: .62em; 
 .swap-row s { padding: 6px 9px; border-radius: 8px; background: var(--soft); color: var(--mute); text-decoration-color: var(--bad); }
 .swap-row span { text-align: center; font-weight: 600; color: var(--acc); }
 .swap-row b { padding: 6px 9px; border-radius: 8px; background: var(--wash); font-weight: 600; }
-.now-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); }
-.now-card div { display: grid; gap: 2px; }
-.now-card strong { font-size: 14px; font-weight: 600; }
-.now-card small { font-size: 12px; color: var(--mute); }
-.now-card--link { transition: border-color .2s; }
-.now-card--link:hover { border-color: var(--acc); }
 
 /* ===== Builds ======================================================================================== */
 .build-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
@@ -718,3 +712,8 @@ details.more li::before { content: ""; position: absolute; left: 0; top: .62em; 
 	.build-cards { grid-template-columns: minmax(0, 1fr); }
 	.toggle-row { grid-template-columns: 64px minmax(0, 1fr) 42px; }
 }
+
+.layer-stack { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.layer-stack li { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); font-size: 13px; font-weight: 600; animation: fade-up .22s var(--ease) both; animation-delay: calc(var(--i) * 40ms); }
+.layer-stack li:last-child { background: var(--wash); border-color: var(--acc); }
+.layer-stack b { font: 500 11px/1 var(--font-mono); color: var(--mute); }
