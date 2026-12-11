@@ -1,6 +1,6 @@
 ---
 import { Image } from 'astro:assets';
-import ShellLayout from '../../layouts/ShellLayout.astro';
+import AppLayout from '../../layouts/AppLayout.astro';
 import BuildArt from '../../components/BuildArt.astro';
 import Receipt from '../../components/Receipt.astro';
 import { builds } from '../../data/builds';
@@ -16,18 +16,26 @@ const links = [
 	build.liveUrl && { label: build.liveLabel ?? 'Live', href: build.liveUrl },
 ].filter(Boolean) as { label: string; href: string }[];
 const isTendo = build.slug === 'tendo';
+const leadShot = !isTendo ? build.shots?.[0] : undefined;
+const extraShots = !isTendo ? (build.shots?.slice(1) ?? []) : [];
 ---
 
-<ShellLayout title={`${build.title} | Oscar Espinoza`} description={build.description}>
-	<div class="view">
-		<div class="view-head">
-			<nav class="crumbs" aria-label="Page navigation">
-				<a class="back-link" href="/side-projects">← All builds</a>
-				<a class="back-link" href="/">Home</a>
-			</nav>
-		</div>
+<AppLayout
+	title={`${build.title} | Oscar Espinoza`}
+	description={build.description}
+	panelKey={`build-${build.slug}`}
+>
+	<nav slot="head-start" class="panel-crumb" aria-label="Breadcrumb">
+		<a href="/side-projects">Builds</a>
+		<span class="panel-crumb__sep" aria-hidden="true">/</span>
+		<span class="panel-crumb__cur">{build.title}</span>
+	</nav>
+	<Fragment slot="head-end">
+		<a class="panel-head__link" href={`/side-projects/${next.slug}`}>Next / {next.title} →</a>
+	</Fragment>
 
-		<section class="panel detail-grid" data-mk-panel={`build-${build.slug}`}>
+	<div class="view">
+		<section class="sub-panel detail-grid" data-mk-panel={`build-${build.slug}`}>
 			<div class="detail-visual">
 				{isTendo ? (
 					<div class="viz-box">
@@ -40,49 +48,103 @@ const isTendo = build.slug === 'tendo';
 							<div class="flow-node">PostgreSQL<small>114 migrations</small></div>
 						</div>
 					</div>
+				) : leadShot ? (
+					<figure class="detail-cover">
+						<Image
+							src={leadShot.src}
+							alt={leadShot.alt}
+							width={1440}
+							widths={[480, 768, 1024, 1440]}
+							sizes="(max-width: 959px) calc(100vw - 48px), 620px"
+							loading="eager"
+						/>
+					</figure>
 				) : build.cover ? (
 					<figure class="detail-cover">
-						<Image src={build.cover} alt={build.coverAlt ?? `${build.title} preview`} width={1440} widths={[480, 768, 1024, 1440]} sizes="(max-width: 899px) calc(100vw - 52px), 520px" loading="eager" />
+						<Image
+							src={build.cover}
+							alt={build.coverAlt ?? `${build.title} preview`}
+							width={1440}
+							widths={[480, 768, 1024, 1440]}
+							sizes="(max-width: 959px) calc(100vw - 48px), 620px"
+							loading="eager"
+						/>
 					</figure>
 				) : (
 					<div class="b-art detail-art"><BuildArt kind={build.art} /></div>
 				)}
 				{build.facts?.length ? (
-					<div class="kpis">
-						{build.facts.map((fact) => (
-							<div class="kpi"><b class="num">{fact.value}</b><span>{fact.label}</span></div>
-						))}
-					</div>
-					<div class="chip-row">{build.facts.map((fact) => <Receipt receipt={fact.receipt} />)}</div>
+					<>
+						<div class="kpis">
+							{build.facts.map((fact) => (
+								<div class="kpi"><b class="num">{fact.value}</b><span>{fact.label}</span></div>
+							))}
+						</div>
+						<div class="chip-row">{build.facts.map((fact) => <Receipt receipt={fact.receipt} />)}</div>
+					</>
 				) : null}
 			</div>
 			<div class="detail-copy">
 				<span class="eyebrow">{build.status}</span>
-				<h1 class="view-title">{build.title}</h1>
+				<h1 class="detail-title">{build.title}</h1>
 				<p class="detail-lead">{build.description}</p>
 				<ul class="detail-points">
 					{build.capabilities.map((text, i) => <li><b>{i + 1}</b><span>{text}</span></li>)}
 				</ul>
-				{links.length ? <div class="job-links">{links.map((link) => <a href={link.href} target="_blank" rel="noopener">{link.label} ↗</a>)}</div> : null}
-				{build.privateRepo ? <div class="detail-note"><Receipt receipt={{ label: 'Private repo · tendo.ar shows a coming-soon page', private: true }} /></div> : null}
+				{links.length ? (
+					<div class="job-links">
+						{links.map((link) => <a href={link.href} target="_blank" rel="noopener">{link.label} ↗</a>)}
+					</div>
+				) : null}
+				{build.privateRepo ? (
+					<div class="detail-note">
+						<Receipt receipt={{ label: 'Private repo · tendo.ar shows a coming-soon page', private: true }} />
+					</div>
+				) : null}
 			</div>
 		</section>
 
-		<section class="panel" aria-labelledby="decisions-title">
+		<section class="sub-panel" aria-labelledby="decisions-title">
 			<span class="eyebrow">Under the hood</span>
 			<h2 class="panel-title panel-title--sm" id="decisions-title">Technical decisions</h2>
 			<div class="decision-grid">
-				{build.decisions.map((decision) => <article><h3>{decision.title}</h3><p>{decision.body}</p></article>)}
+				{build.decisions.map((decision) => (
+					<article>
+						<h3>{decision.title}</h3>
+						<p>{decision.body}</p>
+					</article>
+				))}
 			</div>
 		</section>
 
+		{extraShots.length ? (
+			<section class="sub-panel" aria-labelledby="screens-title">
+				<span class="eyebrow">In use</span>
+				<h2 class="panel-title panel-title--sm" id="screens-title">More from {build.title}</h2>
+				<div class="detail-shots">
+					{extraShots.map((shot) => (
+						<figure class="detail-shot">
+							<Image
+								src={shot.src}
+								alt={shot.alt}
+								width={1440}
+								widths={[480, 960, 1440]}
+								sizes="(max-width: 959px) calc(100vw - 48px), 720px"
+								loading="lazy"
+							/>
+						</figure>
+					))}
+				</div>
+			</section>
+		) : null}
+
 		<div class="ai-duo">
-			<section class="panel" aria-labelledby="limits-title">
+			<section class="sub-panel" aria-labelledby="limits-title">
 				<span class="eyebrow">Honest limits</span>
 				<h2 class="panel-title panel-title--sm" id="limits-title">Current limitations</h2>
 				<p class="panel-text">{build.limitations}</p>
 			</section>
-			<section class="panel" aria-labelledby="stack-title">
+			<section class="sub-panel" aria-labelledby="stack-title">
 				<span class="eyebrow">Built with</span>
 				<h2 class="panel-title panel-title--sm" id="stack-title">Stack</h2>
 				<ul class="tags">{build.stack.map((tool) => <li>{tool}</li>)}</ul>
@@ -94,4 +156,4 @@ const isTendo = build.slug === 'tendo';
 			<a href={`/side-projects/${next.slug}`}>Next / {next.title} →</a>
 		</footer>
 	</div>
-</ShellLayout>
+</AppLayout>

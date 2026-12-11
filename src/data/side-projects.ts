@@ -1,13 +1,30 @@
+import type { ImageMetadata } from 'astro';
 import matchdayCover from '../assets/images/matchday.png';
 import elsewhereCover from '../assets/images/elsewhere.png';
+import elsewhereShot1 from '../assets/images/builds/elsewhere-1.webp';
+import elsewhereShot2 from '../assets/images/builds/elsewhere-2.webp';
+import ledgerShot1 from '../assets/images/builds/ledger-1.webp';
+import ledgerShot2 from '../assets/images/builds/ledger-2.webp';
+import matchdayShot1 from '../assets/images/builds/matchday-plan-1.webp';
+import matchdayShot2 from '../assets/images/builds/matchday-plan-2.webp';
+import systemsGuideShot1 from '../assets/images/builds/systems-field-guide-1.webp';
+import systemsGuideShot2 from '../assets/images/builds/systems-field-guide-2.webp';
+import gameTableShot1 from '../assets/images/builds/the-game-table-1.webp';
+import gameTableShot2 from '../assets/images/builds/the-game-table-2.webp';
+import ticketSystemShot1 from '../assets/images/builds/ticket-system-1.webp';
+import ticketSystemShot2 from '../assets/images/builds/ticket-system-2.webp';
 import type { Project, CaseBlock } from './site';
 import type { Receipt } from './ai-practice';
+
+export type BuildShot = { src: ImageMetadata; alt: string };
 
 // Authored from project READMEs; repository visibility checked during authoring.
 // This collection is local: no GitHub requests at build time or in the browser.
 export type SideProject = Project & {
  description: string; stack: string[]; capabilities: string[];
  decisions: CaseBlock[]; limitations: string; visual: string; visualLabels: string[];
+ /* Real product screenshots, when available. The first renders as the cover and card preview. */
+ shots?: BuildShot[];
  /* Headline figures for the larger recent builds. Each one carries the source it was counted from. */
  facts?: { value: string; label: string; receipt: Receipt }[];
  /* Set when the code is in a private repository: the page says so instead of linking it. */
@@ -75,6 +92,10 @@ export const sideProjects: SideProject[] = [
       { "value": "8.1×", "label": "faster CI", "receipt": { "label": "Speed report", "href": "https://github.com/Oscar-Espinoza/ticket-system/blob/main/docs/neon-speed/REPORT.md" } },
       { "value": "MCP", "label": "server for AI agents", "receipt": { "label": "docs/MCP.md", "href": "https://github.com/Oscar-Espinoza/ticket-system/blob/main/docs/MCP.md" } }
     ],
+    "shots": [
+      { "src": ticketSystemShot1, "alt": "Ticket System board view for a Web App project in dark mode: Backlog, Todo, In Progress, In Review and Done columns of WEB issues with labels, priorities and assignee initials." },
+      { "src": ticketSystemShot2, "alt": "Ticket System list view of the same project with sidebar navigation: issues grouped by workflow state, each with a WEB key, title, label, assignee and last-updated time." }
+    ],
     "repoUrl": "https://github.com/Oscar-Espinoza/ticket-system"
   },
   {
@@ -112,7 +133,11 @@ export const sideProjects: SideProject[] = [
     ],
     "repoUrl": "https://github.com/Oscar-Espinoza/Ledger",
     "liveUrl": "https://ledger-mey3.onrender.com",
-    "liveLabel": "Open app"
+    "liveLabel": "Open app",
+    "shots": [
+      { "src": ledgerShot1, "alt": "Ledger shared group page for a 'Lisbon trip' in dark mode: per-member balances showing who owes and who is owed, the most recent expenses with payer and equal split, and Add expense and Settle up buttons." },
+      { "src": ledgerShot2, "alt": "Ledger home overview in dark mode: a Describe a transaction capture prompt and a Financial inbox listing a bill due soon, a later rent payment, and an open shared group balance." }
+    ]
   },
   {
     "slug": "matchday-plan",
@@ -147,7 +172,11 @@ export const sideProjects: SideProject[] = [
     "liveUrl": "https://matchday.tendo.ar",
     "liveLabel": "Open demo",
     "cover": matchdayCover,
-    "coverAlt": "Matchday Plan dashboard captured in deterministic demo mode"
+    "coverAlt": "Matchday Plan dashboard captured in deterministic demo mode",
+    "shots": [
+      { "src": matchdayShot1, "alt": "Matchday Plan games board in dark mode: a Málaga CF vs FC Barcelona next-match card with a View Match & Place Bet button, sport filters, and upcoming fixtures grouped by day." },
+      { "src": matchdayShot2, "alt": "Matchday Plan game page for Málaga CF vs FC Barcelona: kickoff countdown, Overview, Stats, Lineups and H2H tabs, recent form and table position, and a Make a Bet panel for simulated fictional credits." }
+    ]
   },
   {
     "slug": "dux-mcp",
@@ -284,7 +313,11 @@ export const sideProjects: SideProject[] = [
     "visualLabels": [],
     "repoUrl": "https://github.com/Oscar-Espinoza/elsewhere",
     "cover": elsewhereCover,
-    "coverAlt": "Elsewhere comparing a recorded shoreline with its present burn scar"
+    "coverAlt": "Elsewhere comparing a recorded shoreline with its present burn scar",
+    "shots": [
+      { "src": elsewhereShot1, "alt": "Elsewhere world view at a pixel-art shoreline with the player's glider, and the World map panel open showing the whole 256 × 256 habitat map with active fires marked in orange and a world seed of 1948." },
+      { "src": elsewhereShot2, "alt": "Elsewhere living field map: a pixel-art shoreline of water and grassland with the player's glider, a 'Mark a place. Fly away. See what happened.' card, the Fern Hollow location label and an event log line about a fire." }
+    ]
   },
   {
     "slug": "the-game-table",
@@ -319,7 +352,11 @@ export const sideProjects: SideProject[] = [
       "Live round",
       "Reconnect"
     ],
-    "repoUrl": "https://github.com/Oscar-Espinoza/board-games"
+    "repoUrl": "https://github.com/Oscar-Espinoza/board-games",
+    "shots": [
+      { "src": gameTableShot1, "alt": "The Game Table UNO room on an illustrated wooden table: three computer players named Mateo, Luna and Sol, the draw pile and a yellow 6 on the playing pile, a Your turn banner and the player's hand of cards." },
+      { "src": gameTableShot2, "alt": "The Game Table home screen in its Classic theme: 'What shall we play?' with a list of eight games (UNO, Catan, Carcassonne, Azul, Codenames, Sushi Go Party!, Little Secret, Dominó) and illustrated game boxes beside a Start game button." }
+    ]
   },
   {
     "slug": "systems-field-guide",
@@ -353,6 +390,10 @@ export const sideProjects: SideProject[] = [
       "Mental model",
       "Trade-offs",
       "Field notes"
+    ],
+    "shots": [
+      { "src": systemsGuideShot1, "alt": "Systems Field Guide article 'PostgreSQL vs MongoDB' in dark mode: databases, intermediate tag, summary, tags, an on-this-page outline and the start of the Overview section." },
+      { "src": systemsGuideShot2, "alt": "Systems Field Guide diagram 'A pragmatic scaling sequence' comparing a PostgreSQL path and a MongoDB path joined by a measure step, followed by the Operational trade-offs section." }
     ]
   }
 ];

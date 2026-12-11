@@ -1,38 +1,64 @@
 ---
-import ShellLayout from '../layouts/ShellLayout.astro';
+import { Image } from 'astro:assets';
+import AppLayout from '../layouts/AppLayout.astro';
 import BuildArt from '../components/BuildArt.astro';
 import { buildFilters, builds } from '../data/builds';
 ---
 
-<ShellLayout title="Builds | Oscar Espinoza" description="Things Oscar built on his own: a business platform for Argentine shops, an MCP-ready ticket tracker, live demos and a Rust simulation.">
-	<div class="view" data-builds-page>
-		<div class="view-head">
-			<div>
-				<a class="back-link" href="/">← Home</a>
-				<h1 class="view-title">Builds</h1>
-			</div>
-			<div class="filter-row" role="group" aria-label="Filter builds" data-build-filters>
-				{buildFilters.map((filter, i) => <button class="pill-btn" type="button" data-filter={filter.key} aria-pressed={(i === 0) ? 'true' : 'false'}>{filter.label}</button>)}
-			</div>
-		</div>
+<AppLayout
+	title="Builds | Oscar Espinoza"
+	description="Things Oscar built on his own: a business platform for Argentine shops, an MCP-ready ticket tracker, live demos and a Rust simulation."
+	panelKey="builds"
+	bodyClass="panel-body--fit"
+>
+	<Fragment slot="head-start">
+		<h1 class="panel-head__title">Builds</h1>
+	</Fragment>
+	<div slot="head-end" class="filter-row" role="group" aria-label="Filter builds" data-build-filters>
+		{buildFilters.map((filter, i) => (
+			<button class="pill-btn" type="button" data-filter={filter.key} aria-pressed={i === 0 ? 'true' : 'false'}>
+				{filter.label}
+			</button>
+		))}
+	</div>
 
+	<div class="builds-view" data-builds-page>
 		<div class="build-cards" data-build-cards>
-			{builds.map((build) => (
-				<a class="b-card" href={`/side-projects/${build.slug}`} data-tags={build.tags.join(' ')} data-mk={`build-${build.slug}`}>
-					<div class="b-art"><BuildArt kind={build.art} /></div>
-					<h3>{build.title}<span>{build.metric}</span></h3>
-					<p>{build.line}</p>
-					<span class:list={['b-status', build.status.startsWith('Live') && 'live']}>{build.status}</span>
-				</a>
-			))}
+			{builds.map((build) => {
+				const leadShot = build.slug !== 'tendo' ? build.shots?.[0] : undefined;
+				return (
+					<a class="b-card" href={`/side-projects/${build.slug}`} data-tags={build.tags.join(' ')} data-mk={`build-${build.slug}`}>
+						{leadShot ? (
+							<div class="b-art b-art--shot">
+								<Image
+									src={leadShot.src}
+									width={480}
+									widths={[280, 480]}
+									sizes="(max-width: 959px) 46vw, 240px"
+									loading="eager"
+									alt=""
+								/>
+							</div>
+						) : (
+							<div class="b-art"><BuildArt kind={build.art} /></div>
+						)}
+						<h2>{build.title}<span>{build.metric}</span></h2>
+						<p>{build.line}</p>
+						<span class:list={['b-status', build.status.startsWith('Live') && 'live']}>{build.status}</span>
+					</a>
+				);
+			})}
 		</div>
 		<p class="empty-note" data-build-empty hidden>No builds match this filter.</p>
 	</div>
-</ShellLayout>
+</AppLayout>
 
 <script>
-	function apply(page: HTMLElement, filter: string) {
-		const buttons = [...page.querySelectorAll<HTMLElement>('[data-filter]')];
+	const FILTER_KEY = 'portfolio-builds-filter';
+
+	function apply(page: HTMLElement, filter: string, persist = false) {
+		const filterBar = document.querySelector<HTMLElement>('[data-build-filters]');
+		const buttons = filterBar ? [...filterBar.querySelectorAll<HTMLElement>('[data-filter]')] : [];
 		const keys = buttons.map((b) => b.dataset.filter);
 		const active = keys.includes(filter) ? filter : 'all';
 		for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.filter === active));
@@ -42,19 +68,42 @@ import { buildFilters, builds } from '../data/builds';
 			card.hidden = hide;
 			if (!hide) shown++;
 		}
+		const grid = page.querySelector<HTMLElement>('[data-build-cards]');
+		if (grid) grid.dataset.filtered = String(active !== 'all');
 		const empty = page.querySelector<HTMLElement>('[data-build-empty]');
 		if (empty) empty.hidden = shown > 0;
+		if (persist) {
+			try {
+				sessionStorage.setItem(FILTER_KEY, active);
+				const nextUrl = active === 'all' ? '/side-projects' : `/side-projects?filter=${active}`;
+				history.replaceState(history.state, '', nextUrl);
+			} catch {}
+		}
+	}
+
+	function initialFilter() {
+		const fromUrl = new URLSearchParams(location.search).get('filter');
+		if (fromUrl) return fromUrl;
+		try {
+			return sessionStorage.getItem(FILTER_KEY) ?? 'all';
+		} catch {
+			return 'all';
+		}
 	}
 
 	function init() {
 		const page = document.querySelector<HTMLElement>('[data-builds-page]');
 		if (!page || page.dataset.bound === 'true') return;
 		page.dataset.bound = 'true';
-		apply(page, new URLSearchParams(location.search).get('filter') ?? 'all');
-		page.querySelector('[data-build-filters]')?.addEventListener('click', (e) => {
-			const b = (e.target as Element).closest<HTMLElement>('[data-filter]');
-			if (b) apply(page, b.dataset.filter as string);
-		});
+		apply(page, initialFilter());
+		const filterBar = document.querySelector<HTMLElement>('[data-build-filters]');
+		if (filterBar && filterBar.dataset.bound !== 'true') {
+			filterBar.dataset.bound = 'true';
+			filterBar.addEventListener('click', (e) => {
+				const b = (e.target as Element).closest<HTMLElement>('[data-filter]');
+				if (b) apply(page, b.dataset.filter as string, true);
+			});
+		}
 	}
 
 	document.addEventListener('astro:page-load', init);
@@ -62,6 +111,6 @@ import { buildFilters, builds } from '../data/builds';
 		const page = document.querySelector<HTMLElement>('[data-builds-page]');
 		if (!page) return;
 		const { search = '' } = (event as CustomEvent<{ search?: string }>).detail;
-		apply(page, new URLSearchParams(search).get('filter') ?? 'all');
+		apply(page, new URLSearchParams(search).get('filter') ?? 'all', true);
 	});
 </script>
