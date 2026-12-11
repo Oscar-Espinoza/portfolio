@@ -32,7 +32,7 @@ ${
 <rect x="192" y="122" width="96" height="36" rx="9" fill="var(--deep)"/>
 <rect x="192" y="122" width="96" height="36" rx="9" fill="var(--bad-wash)" stroke="var(--bad)"/>
 <text x="240" y="144" text-anchor="middle" fill="var(--bad)" font-size="11" font-weight="600" ${mono}>Lock B</text>
-<text x="322" y="95" text-anchor="middle" fill="var(--bad)" font-size="10.5" font-weight="700" ${mono}>COLLIDE</text>
+<text x="300" y="95" text-anchor="middle" fill="var(--bad)" font-size="10.5" font-weight="700" ${mono}>COLLIDE</text>
 ${
 	animate
 		? `<circle r="6" fill="var(--bad)"><animateMotion dur="1.3s" repeatCount="1" fill="freeze" path="M126,42 L240,42 L364,86"/></circle>

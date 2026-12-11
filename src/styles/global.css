@@ -102,6 +102,11 @@ button { font: inherit; }
 .theme-icon--dark { right: 16px; color: var(--surface-soft); }
 :root[data-theme="light"] .theme-icon--light { color: var(--surface-soft); }
 :root[data-theme="light"] .theme-icon--dark { color: var(--ink); }
+@media (prefers-color-scheme: light) {
+	html:root[data-theme="system"] .theme-toggle::after { transform: none; }
+	:root[data-theme="system"] .theme-icon--light { color: var(--surface-soft); }
+	:root[data-theme="system"] .theme-icon--dark { color: var(--ink); }
+}
 .tile--contact { grid-column: 10 / span 3; grid-row: 3; gap: 10px; }
 .tile--contact > span { font-size: clamp(.95rem, 1.15vw, 1.1rem); font-weight: 500; letter-spacing: -.04em; line-height: 1.25; }
 .contact-email { margin: 0; color: var(--muted); font-size: .72rem; line-height: 1.35; white-space: nowrap; }
@@ -137,10 +142,10 @@ button { font: inherit; }
 	.project-visual--2 { grid-column: 5 / span 2; grid-row: 4; }
 	.project-visual { padding: 14px; }
 	.project-visual--2 .project-visual__metric span, .project-visual--2 .project-visual__title { font-size: .7rem; }
-	.tile--about { grid-column: 1 / span 2; grid-row: 5; padding: 16px; }
+	.tile--about { grid-column: 1 / span 3; grid-row: 5; padding: 16px; }
 	.tile--about .eyebrow { margin-bottom: 12px; }
 	.tile--about > p:not(.eyebrow) { margin-top: 0; font-size: .85rem; line-height: 1.35; }
-	.tile--projects-link { grid-column: 3 / span 4; grid-row: 5; }
+	.tile--projects-link { grid-column: 4 / span 3; grid-row: 5; }
 	.tile--agents { grid-column: 1 / span 3; grid-row: 6; }
 	.tile--agents small { max-width: 21ch; }
 	.route-tile b { top: 18px; right: 18px; width: 38px; height: 38px; }
@@ -158,6 +163,9 @@ button { font: inherit; }
 	/* The setup photo is landscape, and at this width the crop is too tight to read, so drop it. */
 	.tile--open { display: none; }
 	.tile--status { grid-column: 4 / span 3; grid-row: 3; }
+	/* Both project tiles get half the row so the Yovivo metric doesn't wrap into a sliver. */
+	.project-visual--1 { grid-column: 1 / span 3; }
+	.project-visual--2 { grid-column: 4 / span 3; }
 	.tile--about { grid-column: 1 / span 6; grid-row: 5; }
 	.tile--projects-link { grid-column: 1 / span 6; grid-row: 6; }
 	.tile--agents { grid-column: 1 / span 6; grid-row: 7; }

@@ -375,7 +375,10 @@ export class WorktreeLoom {
 			if (sub && !narrow) {
 				ctx.font = mono(9.5);
 				ctx.fillStyle = pal.mute;
-				ctx.fillText(sub, x, y + r + 13);
+				// The human-inbox line drops straight down from the ringed node, so its caption sits to the left of it.
+				if (ring) ctx.textAlign = 'right';
+				ctx.fillText(sub, ring ? x - 6 : x, y + r + 13);
+				ctx.textAlign = 'center';
 			}
 		};
 		const leaked = !this.guardrailsOn && this.leakedCount > 0;
@@ -417,6 +420,8 @@ export class WorktreeLoom {
 			ctx.fillStyle = p.bad ? pal.bad : pal.acc;
 			ctx.fill();
 			if (p.bad && p.label && (p.bug || p.state === 'deflected')) {
+				// Keep the label solid while the packet fades, so the gate bar never shows through it.
+				ctx.globalAlpha = Math.min(1, alpha * 2.5);
 				const text = p.state === 'deflected' ? `blocked: ${p.label}` : p.label;
 				ctx.font = mono(9.5, 600);
 				const tw = ctx.measureText(text).width;
