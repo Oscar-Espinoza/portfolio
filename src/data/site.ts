@@ -64,8 +64,11 @@ export type Experience = {
 export const site = {
 	name: 'Oscar Espinoza',
 	role: 'Full-Stack Product Engineer',
+	/* The one-line positioning. Both halves are backed on /how-i-work (method and guardrails) and by the
+	   case studies (production experience). */
+	tagline: 'I ship production software with AI agents, and build the guardrails that keep them honest.',
 	intro:
-		'Full-stack developer with 5+ years of experience building enterprise web applications. Most recently I rebuilt Delet’s property operations platform end to end, across React, Next.js, Node.js, and AWS.',
+		'Full-stack engineer with 5+ years of building production web apps. I rebuilt Delet’s property operations platform end to end, and I now build with teams of coding agents: they write most of the code, I decide what is built, how it is checked and what merges.',
 	email: 'oscardavid2094@gmail.com',
 	location: undefined,
 	availability: 'Open to new work',
@@ -426,10 +429,20 @@ export const skillGroups: SkillGroup[] = [
 
 export const experiences: Experience[] = [
 	{
-		role: 'Full-stack Developer', company: 'Delet', period: 'March 2024 – August 2026',
+		/* Tendo's PLAN.md names Oscar as owner. */
+		role: 'Product engineer and owner', company: 'Tendo', period: '2026 – present',
 		summary: [
-			'Built enterprise web applications with React and Express.js while managing AWS Cognito, S3, and EC2.',
-			'Integrated August, Textgrid, and Zillow APIs and designed normalized database structures.',
+			'Building an ERP, a store builder and a shared account for Argentine businesses on Go and PostgreSQL, with Mercado Pago and ARCA invoicing.',
+			'Directing parallel coding agents with written briefs, model routing, independent reviews and automated guardrails.',
+		],
+	},
+	{
+		role: 'Full-stack Developer', company: 'Delet', period: 'March 2024 – August 2026',
+		/* August, Textgrid and Zillow: confirmed by Oscar on 2026-12-11. The code was Delet's, so no repo can
+		   back it. */
+		summary: [
+			'Rebuilt a live, undocumented React, Express and MongoDB platform on Next.js, NestJS and PostgreSQL, as its sole or lead engineer.',
+			'Integrated the August smart-lock, Textgrid messaging and Zillow listing APIs, and designed the normalized PostgreSQL model behind them.',
 		],
 	},
 	{
@@ -443,7 +456,7 @@ export const experiences: Experience[] = [
 		role: 'Full-stack Developer', company: 'TSG Proadvisor', period: 'January 2021 – February 2022',
 		summary: [
 			'Built the company marketing site in Next.js with an Express and PostgreSQL backend.',
-			'Integrated Zoho for lead capture, online payments, and staff-editable pricing, removing three manual processes.',
+			'Integrated Zoho so lead capture, online payments and pricing stopped being manual: staff changed prices without a developer.',
 		],
 	},
 	{
