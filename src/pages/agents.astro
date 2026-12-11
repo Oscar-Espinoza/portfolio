@@ -1,5 +1,5 @@
 ---
-import ShellLayout from '../layouts/ShellLayout.astro';
+import AppLayout from '../layouts/AppLayout.astro';
 import Receipt from '../components/Receipt.astro';
 import { benchmarks, caughtBugs, factosRoles, gh, patterns, raceSteps, review, stages, teams } from '../data/ai-practice';
 import { site } from '../data/site';
@@ -8,25 +8,51 @@ import { renderRaceSVG } from '../lib/race';
 
 const defaultStage = 'guard';
 const email = site.email;
+const jumps = [
+	{ href: '#pipeline', label: 'Pipeline' },
+	{ href: '#race', label: '−500 race' },
+	{ href: '#review', label: 'Review' },
+	{ href: '#speed', label: 'Speed' },
+	{ href: '#patterns', label: `${patterns.length} patterns` },
+	{ href: '#teams', label: 'Teams' },
+];
 ---
 
-<ShellLayout title="Agents | Oscar Espinoza" description="How Oscar Espinoza directs AI coding agents: briefs, parallel worktrees, guardrails on every edit, and review that blocks on a failing case.">
-	<div class="view ai-stack" data-agents-page>
-		<div class="view-head">
-			<div>
-				<a class="back-link" href="/">← Home</a>
-				<h1 class="view-title">Agents write most of the code.<br />Guardrails and I decide what merges.</h1>
-			</div>
-			<div class="chip-row">
-				<Receipt receipt={{ label: 'fact-os orchestrator', href: gh('fact-os') }} />
-				<Receipt receipt={{ label: 'Anthropic · OpenAI · Google', private: true }} />
-			</div>
-		</div>
+<AppLayout
+	title="Agents | Oscar Espinoza"
+	description="How Oscar Espinoza directs AI coding agents: briefs, parallel worktrees, guardrails on every edit, and review that blocks on a failing case."
+	panelKey="agents"
+>
+	<Fragment slot="head-start">
+		<h1 class="panel-head__title">Agents</h1>
+	</Fragment>
+	<nav slot="head-end" class="jump-row" aria-label="Jump to section" data-agents-jumps>
+		{jumps.map((jump, i) => (
+			<a class:list={['pill-btn', 'pill-btn--jump', i === 0 && 'is-active']} href={jump.href} data-jump={jump.href.slice(1)}>
+				{jump.label}
+			</a>
+		))}
+	</nav>
 
-		<section class="panel lab" data-mk-panel="agents" aria-label="Interactive worktree loom">
+	<div class="view ai-stack" data-agents-page>
+		<section class="sub-panel lab" id="pipeline" aria-label="Interactive worktree loom">
+			<div class="lab-lead">
+				<h2>Agents write most of the code. Guardrails and I decide what merges.</h2>
+				<div class="chip-row">
+					<Receipt receipt={{ label: 'fact-os orchestrator', href: gh('fact-os') }} />
+					<Receipt receipt={{ label: 'Anthropic · OpenAI · Google', private: true }} />
+				</div>
+			</div>
+
 			<div class="stage-tabs" role="tablist" aria-label="Agent workflow stages" data-stage-tabs>
 				{stages.map((stage) => (
-					<button class="stage-tab" type="button" role="tab" data-stage={stage.id} aria-selected={(stage.id === defaultStage) ? 'true' : 'false'}>
+					<button
+						class="stage-tab"
+						type="button"
+						role="tab"
+						data-stage={stage.id}
+						aria-selected={stage.id === defaultStage ? 'true' : 'false'}
+					>
 						<small>{stage.num}</small>
 						<strong>{stage.name}</strong>
 					</button>
@@ -34,13 +60,19 @@ const email = site.email;
 			</div>
 
 			<div class="lab-loom-shell" data-loom-shell>
-				<canvas class="loom-canvas" data-loom-canvas aria-label="Interactive worktree orchestrator diagram. Use the stage tabs, the bug buttons and the guardrail switch to see how edits and faults are handled."></canvas>
+				<canvas
+					class="loom-canvas"
+					data-loom-canvas
+					aria-label="Interactive worktree orchestrator diagram. Use the stage tabs, the bug buttons and the guardrail switch to see how edits and faults are handled."
+				></canvas>
 			</div>
 
 			<div class="lab-toolbar">
 				<div class="inject-row">
 					<span class="inject-label">Inject a real caught bug:</span>
-					{caughtBugs.map((bug) => <button class="bug-pill" type="button" data-inject={bug.id}>{bug.short}</button>)}
+					{caughtBugs.map((bug) => (
+						<button class="bug-pill" type="button" data-inject={bug.id}>{bug.short}</button>
+					))}
 				</div>
 				<div class="lab-controls">
 					<button class="pill-btn" type="button" data-guard-toggle aria-pressed="true">Guardrails: ON</button>
@@ -55,7 +87,7 @@ const email = site.email;
 			<div class="stage-explain" data-stage-explain aria-live="polite" set:html={stageExplainHTML(defaultStage)} />
 		</section>
 
-		<section class="panel race-panel" id="race" data-race-section>
+		<section class="sub-panel race-panel" id="race" data-race-section>
 			<div class="race-top">
 				<div>
 					<span class="eyebrow">One public bug, start to finish · Matchday Plan</span>
@@ -63,7 +95,11 @@ const email = site.email;
 				</div>
 				<div class="race-controls">
 					<div class="race-steps" role="tablist" aria-label="Bug lifecycle stages" data-race-tabs>
-						{raceSteps.map((step, i) => <button class="pill-btn" type="button" role="tab" data-race={i} aria-selected={(i === 0) ? 'true' : 'false'}>{step.label}</button>)}
+						{raceSteps.map((step, i) => (
+							<button class="pill-btn" type="button" role="tab" data-race={i} aria-selected={i === 0 ? 'true' : 'false'}>
+								{step.label}
+							</button>
+						))}
 					</div>
 					<button class="pill-btn" type="button" data-race-replay>Replay race ↻</button>
 				</div>
@@ -75,7 +111,10 @@ const email = site.email;
 					<span class="eyebrow">Ledger outcome</span>
 					<div class="ledger-val num neg" data-race-balance>{raceSteps[0].endBalance}</div>
 					<span class="ledger-status neg" data-race-status>{raceSteps[0].status}</span>
-					<p class="ledger-note">Starting balance: <strong class="mono">2,000</strong> credits.<br />Concurrent: reset + stake <strong class="mono">1,500</strong>.</p>
+					<p class="ledger-note">
+						Starting balance: <strong class="mono">2,000</strong> credits.<br />
+						Concurrent: reset + stake <strong class="mono">1,500</strong>.
+					</p>
 				</div>
 			</div>
 
@@ -83,7 +122,7 @@ const email = site.email;
 		</section>
 
 		<div class="ai-duo">
-			<section class="panel review-sim" aria-labelledby="review-title">
+			<section class="sub-panel review-sim" id="review" aria-labelledby="review-title">
 				<div class="duo-head">
 					<div>
 						<span class="eyebrow">Why single-model review isn’t enough</span>
@@ -106,7 +145,7 @@ const email = site.email;
 				<p class="review-caption" data-review-caption>{review.single}</p>
 			</section>
 
-			<section class="panel measured" aria-labelledby="speed-title">
+			<section class="sub-panel measured" id="speed" aria-labelledby="speed-title">
 				<div>
 					<span class="eyebrow">Measured speed</span>
 					<h2 class="panel-title panel-title--sm" id="speed-title">Fast gates keep parallel agents moving</h2>
@@ -127,14 +166,17 @@ const email = site.email;
 					<span class="eyebrow block">fact-os orchestrator roles</span>
 					<div class="factos-strip">
 						{factosRoles.map((role) => (
-							<div class:list={['factos-node', role.human && 'human']}><strong>{role.name}</strong><span>{role.note}</span></div>
+							<div class:list={['factos-node', role.human && 'human']}>
+								<strong>{role.name}</strong>
+								<span>{role.note}</span>
+							</div>
 						))}
 					</div>
 				</div>
 			</section>
 		</div>
 
-		<section class="panel" aria-labelledby="patterns-title">
+		<section class="sub-panel" id="patterns" aria-labelledby="patterns-title">
 			<div class="duo-head">
 				<div>
 					<span class="eyebrow">Empirical guardrail rule pack · audited across 8 repos</span>
@@ -144,7 +186,7 @@ const email = site.email;
 			</div>
 			<div class="pattern-grid" data-pattern-grid>
 				{patterns.map((pattern, i) => (
-					<button class="pat-btn" type="button" data-pat={i} aria-pressed={(i === 0) ? 'true' : 'false'}>
+					<button class="pat-btn" type="button" data-pat={i} aria-pressed={i === 0 ? 'true' : 'false'}>
 						<small>#{String(i + 1).padStart(2, '0')} · {pattern.stage}</small>
 						<strong>{pattern.name}</strong>
 					</button>
@@ -154,7 +196,7 @@ const email = site.email;
 		</section>
 
 		<div class="contact-grid" id="teams">
-			<section class="panel ink-panel" aria-labelledby="contact-title">
+			<section class="sub-panel ink-panel" aria-labelledby="contact-title">
 				<div>
 					<span class="eyebrow">Contact</span>
 					<h2 class="panel-title panel-title--ink" id="contact-title">Full-stack product engineering &amp; agent workflows</h2>
@@ -168,18 +210,23 @@ const email = site.email;
 				</div>
 			</section>
 
-			<section class="panel teams-panel" aria-labelledby="teams-title">
+			<section class="sub-panel teams-panel" aria-labelledby="teams-title">
 				<div>
 					<span class="eyebrow">For teams</span>
 					<h2 class="panel-title" id="teams-title">{teams.heading}</h2>
 				</div>
 				<div class="offers-grid">
-					{teams.offers.map((offer) => <div class="offer-card"><strong>{offer.title}</strong><span>{offer.body}</span></div>)}
+					{teams.offers.map((offer) => (
+						<div class="offer-card">
+							<strong>{offer.title}</strong>
+							<span>{offer.body}</span>
+						</div>
+					))}
 				</div>
 			</section>
 		</div>
 	</div>
-</ShellLayout>
+</AppLayout>
 
 <script>
 	import { WorktreeLoom } from '../lib/loom';
@@ -195,6 +242,21 @@ const email = site.email;
 		loom = null;
 	}
 
+	function setActiveJump(id: string) {
+		for (const link of document.querySelectorAll<HTMLElement>('[data-jump]')) {
+			link.classList.toggle('is-active', link.dataset.jump === id);
+		}
+	}
+
+	function scrollToHash(hash = location.hash) {
+		if (!hash) return;
+		const id = hash.replace(/^#/, '');
+		const target = document.getElementById(id);
+		if (!target) return;
+		target.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' });
+		setActiveJump(id);
+	}
+
 	function init() {
 		const page = document.querySelector<HTMLElement>('[data-agents-page]');
 		if (!page) return stopLoom();
@@ -205,13 +267,48 @@ const email = site.email;
 		const q = <T extends HTMLElement>(sel: string) => page.querySelector<T>(sel) as T;
 		const qa = <T extends HTMLElement>(sel: string) => [...page.querySelectorAll<T>(sel)];
 
+		/* Jump pills in the pinned panel header */
+		const jumpNav = document.querySelector<HTMLElement>('[data-agents-jumps]');
+		if (jumpNav && jumpNav.dataset.bound !== 'true') {
+			jumpNav.dataset.bound = 'true';
+			jumpNav.addEventListener('click', (e) => {
+				const link = (e.target as Element).closest<HTMLAnchorElement>('[data-jump]');
+				if (!link) return;
+				e.preventDefault();
+				scrollToHash(`#${link.dataset.jump}`);
+			});
+		}
+
+		/* Sync active jump pill as the panel body scrolls */
+		const scroller = document.getElementById('panel-body');
+		const sectionIds = ['pipeline', 'race', 'review', 'speed', 'patterns', 'teams'];
+		if (scroller) {
+			let ticking = false;
+			scroller.addEventListener('scroll', () => {
+				if (ticking) return;
+				ticking = true;
+				requestAnimationFrame(() => {
+					ticking = false;
+					const top = scroller.getBoundingClientRect().top + 80;
+					let active = sectionIds[0];
+					for (const id of sectionIds) {
+						const el = document.getElementById(id);
+						if (el && el.getBoundingClientRect().top <= top) active = id;
+					}
+					setActiveJump(active);
+				});
+			}, { passive: true });
+		}
+
 		/* 1. The loom, its stage tabs, bug injector and guardrail switch */
 		const canvas = q<HTMLCanvasElement>('[data-loom-canvas]');
 		const shell = q('[data-loom-shell]');
 		const toast = q('[data-bug-toast]');
+		const vtReady = (window as Window & { __vtFinished?: Promise<unknown> }).__vtFinished;
 		loom = new WorktreeLoom(canvas, {
 			guardrailsOn: true,
 			activeStage: 'guard',
+			ready: vtReady,
 			onTelemetry: ({ caught, merged }) => {
 				q('[data-caught]').textContent = String(caught);
 				q('[data-merged]').textContent = String(merged);
@@ -294,12 +391,7 @@ const email = site.email;
 		});
 	}
 
-	function scrollToHash(hash = location.hash) {
-		if (!hash) return;
-		const target = document.querySelector(hash);
-		target?.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' });
-	}
-
+	document.addEventListener('astro:after-swap', init);
 	document.addEventListener('astro:page-load', () => {
 		init();
 		if (location.hash && document.querySelector('[data-agents-page]')) requestAnimationFrame(() => scrollToHash());

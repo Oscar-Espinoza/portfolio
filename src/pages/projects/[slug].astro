@@ -1,6 +1,6 @@
 ---
 import { Image } from 'astro:assets';
-import ShellLayout from '../../layouts/ShellLayout.astro';
+import AppLayout from '../../layouts/AppLayout.astro';
 import { projects, type Project } from '../../data/site';
 import CaseSection from '../../components/CaseSection.astro';
 import CaseMetrics from '../../components/CaseMetrics.astro';
@@ -14,124 +14,167 @@ export function getStaticPaths() {
 const { project } = Astro.props as { project: Project };
 const coverAlt = project.coverAlt ?? `${project.title} project preview`;
 const liveLabel = project.liveLabel ?? 'Visit project';
-/* The narrative supersedes the summary blocks rather than sitting alongside them: `impact` and
-   `highlights` are condensed restatements of the case study and would read as duplication. They
-   stay in the data. */
 const study = project.caseStudy;
 ---
 
-<ShellLayout title={`${project.title} | Oscar Espinoza`} description={project.description ?? `Case study for ${project.title}`}>
-	<div class="view project-case">
-		<div class="view-head">
-			<nav class="crumbs" aria-label="Page navigation">
-				<a class="back-link" href="/">← Home</a>
-				<a class="back-link" href={`/projects?project=${project.slug}`}>← All work</a>
-			</nav>
-		</div>
-		<article>
-			<div class="panel case-head" data-mk-panel={`case-${project.slug}`}>
+<AppLayout
+	title={`${project.title} | Oscar Espinoza`}
+	description={project.description ?? `Case study for ${project.title}`}
+	panelKey={`case-${project.slug}`}
+>
+	<nav slot="head-start" class="panel-crumb" aria-label="Breadcrumb">
+		<a href={`/projects?project=${project.slug}`}>Work</a>
+		<span class="panel-crumb__sep" aria-hidden="true">/</span>
+		<span class="panel-crumb__cur">{project.title}</span>
+	</nav>
+	<Fragment slot="head-end">
+		<a class="panel-head__link" href={`/projects?project=${project.slug}`}>← All work</a>
+	</Fragment>
+
+	<article class="project-case">
+		<div class="case-head" data-mk-panel={`case-${project.slug}`}>
+			<div class:list={['case-hero', !project.cover && 'case-hero--solo']}>
 				<header class="project-case__heading">
 					{project.context ? <p class="project-case__eyebrow">{project.context}</p> : null}
 					<h1>{project.title}</h1>
 					{project.role ? <p class="project-case__role">{project.role}</p> : null}
 					{project.description ? <p class="project-case__description">{project.description}</p> : null}
-					{project.liveUrl ? <a class="project-case__external" href={project.liveUrl} target="_blank" rel="noreferrer">{liveLabel} <span aria-hidden="true">↗</span></a> : null}
-					{project.liveNote ? <p class="project-case__live-note">{project.liveNote}</p> : null}
+					{project.liveUrl || project.liveNote ? (
+						<div class="project-case__actions">
+							{project.liveUrl ? (
+								<a class="project-case__external" href={project.liveUrl} target="_blank" rel="noreferrer">
+									{liveLabel} <span aria-hidden="true">↗</span>
+								</a>
+							) : null}
+							{project.liveNote ? <p class="project-case__live-note">{project.liveNote}</p> : null}
+						</div>
+					) : null}
 				</header>
+
 				{project.cover ? (
 					<figure class="project-case__media">
-						{project.liveUrl
-							? <a class="project-case__media-link" href={project.liveUrl} target="_blank" rel="noreferrer" aria-label={`${liveLabel} (opens in a new tab)`}><Image src={project.cover} width={1720} widths={[480, 860, 1280, 1720]} sizes="(max-width: 900px) calc(100vw - 40px), 860px" loading="eager" alt={coverAlt} /></a>
-							: <Image src={project.cover} width={1720} widths={[480, 860, 1280, 1720]} sizes="(max-width: 900px) calc(100vw - 40px), 860px" loading="eager" alt={coverAlt} />}
+						{project.liveUrl ? (
+							<a
+								class="project-case__media-link"
+								href={project.liveUrl}
+								target="_blank"
+								rel="noreferrer"
+								aria-label={`${liveLabel} (opens in a new tab)`}
+							>
+								<Image
+									src={project.cover}
+									width={1440}
+									widths={[480, 860, 1280]}
+									sizes="(max-width: 959px) calc(100vw - 48px), 560px"
+									loading="eager"
+									alt={coverAlt}
+								/>
+							</a>
+						) : (
+							<Image
+								src={project.cover}
+								width={1440}
+								widths={[480, 860, 1280]}
+								sizes="(max-width: 959px) calc(100vw - 48px), 560px"
+								loading="eager"
+								alt={coverAlt}
+							/>
+						)}
 					</figure>
 				) : null}
 			</div>
-			{study ? (
-				<div class="case-study">
-					<CaseMetrics metrics={study.results.metrics} />
 
-					<CaseSection heading={study.problem.heading}>
-						{study.problem.body.map((paragraph) => <p>{paragraph}</p>)}
-						{study.problem.aside ? <p class="case-aside">{study.problem.aside}</p> : null}
-					</CaseSection>
+			{study ? <CaseMetrics metrics={study.results.metrics} /> : null}
+		</div>
 
-					<CaseSection heading={study.role.heading}>
-						{study.role.body.map((paragraph) => <p>{paragraph}</p>)}
-						<ul class="case-constraints">
-							{study.role.constraints.map((constraint) => <li>{constraint}</li>)}
+		{study ? (
+			<div class="case-study">
+				<CaseSection heading={study.problem.heading}>
+					{study.problem.body.map((paragraph) => <p>{paragraph}</p>)}
+					{study.problem.aside ? <p class="case-aside">{study.problem.aside}</p> : null}
+				</CaseSection>
+
+				<CaseSection heading={study.role.heading}>
+					{study.role.body.map((paragraph) => <p>{paragraph}</p>)}
+					<ul class="case-constraints">
+						{study.role.constraints.map((constraint) => <li>{constraint}</li>)}
+					</ul>
+				</CaseSection>
+
+				<CaseSection heading={study.approach.heading}>
+					<div class="case-blocks">
+						{study.approach.decisions.map((decision) => (
+							<div class="case-block">
+								<h3 class="case-block__title">{decision.title}</h3>
+								<p class="case-block__body">{decision.body}</p>
+							</div>
+						))}
+					</div>
+					{study.approach.diagram === 'stack-comparison' ? <StackComparison /> : null}
+					{study.approach.diagram === 'service-boundary' ? <ServiceBoundaryDiagram /> : null}
+					{study.approach.footnote ? <p class="case-aside">{study.approach.footnote}</p> : null}
+				</CaseSection>
+
+				<CaseSection heading={study.challenges.heading}>
+					<div class="case-blocks">
+						{study.challenges.items.map((item) => (
+							<div class="case-block">
+								<h3 class="case-block__title">{item.title}</h3>
+								<p class="case-block__body">{item.body}</p>
+							</div>
+						))}
+					</div>
+				</CaseSection>
+
+				<CaseSection heading={study.results.heading}>
+					{study.results.body.map((paragraph, index) => (
+						<p class={index === 0 ? 'case-closing' : undefined}>{paragraph}</p>
+					))}
+				</CaseSection>
+
+				{study.hindsight ? (
+					<CaseSection heading={study.hindsight.heading}>
+						<ul class="case-hindsight">
+							{study.hindsight.items.map((item) => (
+								<li><b>{item.title}.</b> {item.body}</li>
+							))}
 						</ul>
 					</CaseSection>
+				) : null}
 
-					<CaseSection heading={study.approach.heading}>
-						<div class="case-blocks">
-							{study.approach.decisions.map((decision) => (
-								<div class="case-block">
-									<h3 class="case-block__title">{decision.title}</h3>
-									<p class="case-block__body">{decision.body}</p>
-								</div>
-							))}
-						</div>
-						{study.approach.diagram === 'stack-comparison' ? <StackComparison /> : null}
-						{study.approach.diagram === 'service-boundary' ? <ServiceBoundaryDiagram /> : null}
-						{study.approach.footnote ? <p class="case-aside">{study.approach.footnote}</p> : null}
-					</CaseSection>
-
-					<CaseSection heading={study.challenges.heading}>
-						<div class="case-blocks">
-							{study.challenges.items.map((item) => (
-								<div class="case-block">
-									<h3 class="case-block__title">{item.title}</h3>
-									<p class="case-block__body">{item.body}</p>
-								</div>
+				{study.gallery?.length ? (
+					<CaseSection heading="A look at it">
+						<div class="case-gallery">
+							{study.gallery.map((shot) => (
+								<figure class="case-gallery__item">
+									<Image
+										src={shot.src}
+										width={860}
+										widths={[430, 860]}
+										sizes="(max-width: 767px) calc(100vw - 40px), 430px"
+										alt={shot.alt}
+										loading="lazy"
+									/>
+									{shot.caption ? <figcaption>{shot.caption}</figcaption> : null}
+								</figure>
 							))}
 						</div>
 					</CaseSection>
+				) : null}
 
-					<CaseSection heading={study.results.heading}>
-						{/* Only the opening line gets the oversized closing treatment. Anything after it is
-						    supporting detail and reads at body size, or the section turns into a wall. */}
-						{study.results.body.map((paragraph, index) => <p class={index === 0 ? 'case-closing' : undefined}>{paragraph}</p>)}
-					</CaseSection>
-
-					{study.hindsight ? (
-						<CaseSection heading={study.hindsight.heading}>
-							<ul class="case-hindsight">
-								{study.hindsight.items.map((item) => (
-									<li><b>{item.title}.</b> {item.body}</li>
-								))}
-							</ul>
-						</CaseSection>
-					) : null}
-
-					{study.gallery?.length ? (
-						<CaseSection heading="A look at it">
-							<div class="case-gallery">
-								{study.gallery.map((shot) => (
-									<figure class="case-gallery__item">
-										<Image src={shot.src} width={860} widths={[430, 860]} sizes="(max-width: 767px) calc(100vw - 40px), 430px" alt={shot.alt} loading="lazy" />
-										{shot.caption ? <figcaption>{shot.caption}</figcaption> : null}
-									</figure>
-								))}
-							</div>
-						</CaseSection>
-					) : null}
-
-					{/* Deliberately not a CaseSection: a chip list doesn't carry a heading the size the
-					    narrative sections use, so it takes the smaller eyebrow treatment instead. */}
-					{project.stack?.length ? (
-						<section class="case-stack">
-							<p class="project-case__eyebrow">Stack</p>
-							<ul class="project-case__stack">{project.stack.map((skill) => <li>{skill}</li>)}</ul>
-						</section>
-					) : null}
-				</div>
-			) : (
-				<div class="project-case__details">
-					{project.impact ? <section><p class="project-case__eyebrow">Impact</p><p class="project-case__impact">{project.impact}</p></section> : null}
-					{project.highlights?.length ? <section><p class="project-case__eyebrow">What I worked on</p><ul class="project-highlights">{project.highlights.map((highlight) => <li>{highlight}</li>)}</ul></section> : null}
-					{project.stack?.length ? <section><p class="project-case__eyebrow">Stack</p><ul class="project-case__stack">{project.stack.map((skill) => <li>{skill}</li>)}</ul></section> : null}
-				</div>
-			)}
-		</article>
-	</div>
-</ShellLayout>
+				{project.stack?.length ? (
+					<section class="case-stack">
+						<p class="project-case__eyebrow">Stack</p>
+						<ul class="project-case__stack">{project.stack.map((skill) => <li>{skill}</li>)}</ul>
+					</section>
+				) : null}
+			</div>
+		) : (
+			<div class="project-case__details">
+				{project.impact ? <section><p class="project-case__eyebrow">Impact</p><p class="project-case__impact">{project.impact}</p></section> : null}
+				{project.highlights?.length ? <section><p class="project-case__eyebrow">What I worked on</p><ul class="project-highlights">{project.highlights.map((highlight) => <li>{highlight}</li>)}</ul></section> : null}
+				{project.stack?.length ? <section><p class="project-case__eyebrow">Stack</p><ul class="project-case__stack">{project.stack.map((skill) => <li>{skill}</li>)}</ul></section> : null}
+			</div>
+		)}
+	</article>
+</AppLayout>

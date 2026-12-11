@@ -1,49 +1,108 @@
 ---
-import ShellLayout from '../layouts/ShellLayout.astro';
+import AppLayout from '../layouts/AppLayout.astro';
 import { capabilities } from '../data/skills';
 ---
-<ShellLayout title="Skills | Oscar Espinoza" description="What I build with: interfaces, backend systems, delivery, and connected AI.">
- <div class="view skills-page">
-  <div class="view-head"><div><a class="back-link" href="/">← Home</a><h1 class="view-title">What I build with</h1></div></div>
-  <div class="workbench" data-workbench>
-   <div class="capability-controls" aria-label="Choose a capability" hidden>
-    {capabilities.map((item,i) => <button type="button" id={`control-${item.id}`} data-capability={item.id} aria-controls={`panel-${item.id}`} aria-pressed={item.id === 'ai-automation'}><span class="capability-number">0{i+1}</span><span>{item.title}</span><b aria-hidden="true">↗</b></button>)}
-   </div>
-   <div class="capability-panels">
-    {capabilities.map((item,i) => <section class:list={['capability-panel', item.groups && 'capability-panel--ai']} id={`panel-${item.id}`} data-panel={item.id} aria-labelledby={`heading-${item.id}`}>
-     <div class="capability-panel__heading"><span class="eyebrow">In practice / 0{i+1}</span><h2 id={`heading-${item.id}`}>{item.title}</h2><p>{item.description}</p></div>
-     {item.groups ? <div class="ai-groups">{item.groups.map(group => <article><h3>{group.title}</h3><p>{group.description}</p><ul class="tool-tags">{group.tools.map(tool => <li>{tool}</li>)}</ul></article>)}</div> : <ul class="tool-tags tool-tags--large">{item.skills.map(tool => <li>{tool}</li>)}</ul>}
-     <div class="capability-projects"><span class="eyebrow">See it in a project</span>{item.projects.map(project => <a href={project.href}>{project.title} ↗</a>)}</div>
-    </section>)}
-   </div>
-   <section class="ai-workflow" aria-labelledby="workflow-heading"><div><p class="eyebrow">A pattern across the work</p><h2 id="workflow-heading">AI with a review path.</h2><p>A useful answer is only part of the job.</p></div>
-    <ol>
-     <li><span aria-hidden="true">01 / ↘</span><h3>Context</h3><p>Matchday’s saved game evidence</p></li>
-     <li><span aria-hidden="true">02 / ↘</span><h3>Model/tools</h3><p>Dux MCP’s authenticated tools</p></li>
-     <li><span aria-hidden="true">03 / ↘</span><h3>Validation</h3><p>Staffing’s bounded match checks</p></li>
-     <li><span aria-hidden="true">04 / ✓</span><h3>Human review</h3><p>Ledger’s editable expense draft</p></li>
-    </ol>
-   </section>
-  </div>
-  <footer class="detail-foot"><a href="/side-projects">Explore builds ↗</a><a href="/projects">Work ↗</a></footer>
- </div>
-</ShellLayout>
+
+<AppLayout
+	title="Skills | Oscar Espinoza"
+	description="What I build with: interfaces, backend systems, delivery, and connected AI."
+	panelKey="skills"
+	bodyClass="panel-body--fit"
+>
+	<Fragment slot="head-start">
+		<h1 class="panel-head__title">What I build with</h1>
+	</Fragment>
+	<Fragment slot="head-end">
+		<a class="panel-head__link" href="/side-projects">Explore builds <span aria-hidden="true">↗</span></a>
+		<a class="panel-head__link" href="/projects">Work <span aria-hidden="true">↗</span></a>
+	</Fragment>
+
+	<div class="skills-view" data-skills-page>
+		<div class="workbench" data-workbench>
+			<div class="capability-controls" aria-label="Choose a capability" hidden>
+				{capabilities.map((item, i) => (
+					<button
+						type="button"
+						id={`control-${item.id}`}
+						data-capability={item.id}
+						aria-controls={`panel-${item.id}`}
+						aria-pressed={item.id === 'ai-automation'}
+					>
+						<span class="capability-number">0{i + 1}</span>
+						<span>{item.title}</span>
+						<b aria-hidden="true">↗</b>
+					</button>
+				))}
+			</div>
+			<div class="capability-panels">
+				{capabilities.map((item, i) => (
+					<section
+						class:list={['capability-panel', item.groups && 'capability-panel--ai']}
+						id={`panel-${item.id}`}
+						data-panel={item.id}
+						aria-labelledby={`heading-${item.id}`}
+					>
+						<div class="capability-panel__heading">
+							<span class="eyebrow">In practice / 0{i + 1}</span>
+							<h2 id={`heading-${item.id}`}>{item.title}</h2>
+							<p>{item.description}</p>
+						</div>
+						{item.groups ? (
+							<div class="ai-groups">
+								{item.groups.map((group) => (
+									<article>
+										<h3>{group.title}</h3>
+										<p>{group.description}</p>
+										<ul class="tool-tags">{group.tools.map((tool) => <li>{tool}</li>)}</ul>
+									</article>
+								))}
+							</div>
+						) : (
+							<ul class="tool-tags tool-tags--large">{item.skills.map((tool) => <li>{tool}</li>)}</ul>
+						)}
+						<div class="capability-projects">
+							<span class="eyebrow">See it in a project</span>
+							{item.projects.map((project) => <a href={project.href}>{project.title} ↗</a>)}
+						</div>
+					</section>
+				))}
+			</div>
+		</div>
+
+		<section class="ai-workflow" aria-labelledby="workflow-heading">
+			<div>
+				<p class="eyebrow">A pattern across the work</p>
+				<h2 id="workflow-heading">AI with a review path.</h2>
+				<p>A useful answer is only part of the job.</p>
+			</div>
+			<ol>
+				<li><span aria-hidden="true">01 / ↘</span><h3>Context</h3><p>Matchday’s saved game evidence</p></li>
+				<li><span aria-hidden="true">02 / ↘</span><h3>Model/tools</h3><p>Dux MCP’s authenticated tools</p></li>
+				<li><span aria-hidden="true">03 / ↘</span><h3>Validation</h3><p>Staffing’s bounded match checks</p></li>
+				<li><span aria-hidden="true">04 / ✓</span><h3>Human review</h3><p>Ledger’s editable expense draft</p></li>
+			</ol>
+		</section>
+	</div>
+</AppLayout>
+
 <script>
- function setupWorkbench() {
-  const workbench = document.querySelector<HTMLElement>('[data-workbench]');
-  if (!workbench || workbench.dataset.bound) return;
-  workbench.dataset.bound = 'true';
-  const controls = workbench.querySelector<HTMLElement>('.capability-controls');
-  const buttons = [...workbench.querySelectorAll<HTMLButtonElement>('[data-capability]')];
-  const panels = [...workbench.querySelectorAll<HTMLElement>('[data-panel]')];
-  function select(id: string) {
-   buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.capability === id)));
-   panels.forEach(panel => { panel.hidden = panel.dataset.panel !== id; });
-  }
-  buttons.forEach(button => button.addEventListener('click', () => select(button.dataset.capability!)));
-  select('ai-automation');
-  if (controls) controls.hidden = false;
-  workbench.classList.add('is-interactive');
- }
- document.addEventListener('astro:page-load', setupWorkbench);
+	function setupWorkbench() {
+		const workbench = document.querySelector<HTMLElement>('[data-workbench]');
+		if (!workbench || workbench.dataset.bound === 'true') return;
+		workbench.dataset.bound = 'true';
+		const controls = workbench.querySelector<HTMLElement>('.capability-controls');
+		const buttons = [...workbench.querySelectorAll<HTMLButtonElement>('[data-capability]')];
+		const panels = [...workbench.querySelectorAll<HTMLElement>('[data-panel]')];
+		function select(id: string) {
+			buttons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.capability === id)));
+			panels.forEach((panel) => {
+				panel.hidden = panel.dataset.panel !== id;
+			});
+		}
+		buttons.forEach((button) => button.addEventListener('click', () => select(button.dataset.capability!)));
+		select('ai-automation');
+		if (controls) controls.hidden = false;
+		workbench.classList.add('is-interactive');
+	}
+	document.addEventListener('astro:page-load', setupWorkbench);
 </script>

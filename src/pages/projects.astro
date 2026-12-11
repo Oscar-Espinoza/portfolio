@@ -1,25 +1,36 @@
 ---
-import ShellLayout from '../layouts/ShellLayout.astro';
+import AppLayout from '../layouts/AppLayout.astro';
 import WorkViz from '../components/WorkViz.astro';
 import { jobs } from '../data/work';
 
 const current = jobs[jobs.length - 1].id;
 ---
 
-<ShellLayout title="Work | Oscar Espinoza" description="Five roles since 2020: functional analyst, then full-stack developer and engineer, now at Go Nimbly.">
-	<div class="view" data-work-page data-default-job={current}>
-		<div class="view-head">
-			<div>
-				<a class="back-link" href="/">← Home</a>
-				<h1 class="view-title">Five roles since 2020, owning what ships.</h1>
-			</div>
-		</div>
+<AppLayout
+	title="Work | Oscar Espinoza"
+	description="Five roles since 2020: functional analyst, then full-stack developer and engineer, now at Go Nimbly."
+	panelKey="work"
+	bodyClass="panel-body--fit"
+>
+	<Fragment slot="head-start">
+		<h1 class="panel-head__title">Work</h1>
+		<span class="panel-head__sub">Five roles since 2020, owning what ships.</span>
+	</Fragment>
 
-		<section class="panel" data-mk-panel="work" aria-label="Work timeline">
+	<div class="view work-view" data-work-page data-default-job={current}>
+		<section class="sub-panel timeline-card" aria-label="Work timeline">
 			<div class="timeline" role="tablist" aria-label="Work history timeline">
 				<span class="timeline-fill" data-timeline-fill style="width:80%"></span>
 				{jobs.map((job) => (
-					<button class="station" type="button" role="tab" id={`tab-${job.id}`} aria-controls={`job-${job.id}`} data-job={job.id} aria-selected={(job.id === current) ? 'true' : 'false'}>
+					<button
+						class="station"
+						type="button"
+						role="tab"
+						id={`tab-${job.id}`}
+						aria-controls={`job-${job.id}`}
+						data-job={job.id}
+						aria-selected={job.id === current ? 'true' : 'false'}
+					>
 						<strong>{job.org}</strong>
 						<small>{job.years}</small>
 					</button>
@@ -27,45 +38,60 @@ const current = jobs[jobs.length - 1].id;
 			</div>
 		</section>
 
-		<section class="panel job-stage" data-mk-panel="work-job" aria-live="polite">
-			{jobs.map((job) => {
-				return (
-					<article class:list={['job-card', job.id === current && 'is-active']} id={`job-${job.id}`} role="tabpanel" aria-labelledby={`tab-${job.id}`} data-job-panel={job.id}>
-						<div class="job-meta">
-							<h3>{job.full}</h3>
-							<p class="job-role">{`${job.role} · ${job.period}`}</p>
-							{job.what ? <p class="job-summary">{job.what}</p> : null}
-							{job.stack.length ? <ul class="tags">{job.stack.map((tag) => <li>{tag}</li>)}</ul> : null}
-							{job.caseStudy ? <div class="job-links"><a href={`/projects/${job.caseStudy}`}>Case study →</a></div> : null}
-							{job.more.length ? (
-								<details class="more">
-									<summary>More detail</summary>
-									<ul>{job.more.map((line) => <li>{line}</li>)}</ul>
-								</details>
-							) : null}
-						</div>
-						<div class="viz-box"><WorkViz kind={job.viz} /></div>
-					</article>
-				);
-			})}
+		<section class="sub-panel job-stage" data-mk-panel="work-job" aria-live="polite">
+			{jobs.map((job) => (
+				<article
+					class:list={['job-card', job.id === current && 'is-active']}
+					id={`job-${job.id}`}
+					role="tabpanel"
+					aria-labelledby={`tab-${job.id}`}
+					data-job-panel={job.id}
+				>
+					<div class="job-meta">
+						<h2>{job.full}</h2>
+						<p class="job-role">{`${job.role} · ${job.period}`}</p>
+						{job.what ? <p class="job-summary">{job.what}</p> : null}
+						{job.stack.length ? <ul class="tags">{job.stack.map((tag) => <li>{tag}</li>)}</ul> : null}
+						{job.caseStudy ? (
+							<div class="job-links">
+								<a href={`/projects/${job.caseStudy}`}>Case study →</a>
+							</div>
+						) : null}
+						{job.more.length ? (
+							<details class="more">
+								<summary>More detail</summary>
+								<ul>{job.more.map((line) => <li>{line}</li>)}</ul>
+							</details>
+						) : null}
+					</div>
+					<div class="viz-box"><WorkViz kind={job.viz} /></div>
+				</article>
+			))}
 		</section>
 	</div>
-</ShellLayout>
+</AppLayout>
 
 <script>
 	import { jobs } from '../data/work';
 
-	/* Case-study slug -> job, so /projects?project=delet-admin (used by the case-study back link and the guide)
-	   opens the matching role. */
 	const bySlug = new Map(jobs.filter((job) => job.caseStudy).map((job) => [job.caseStudy as string, job.id]));
+	const slugByJob = new Map(jobs.filter((job) => job.caseStudy).map((job) => [job.id, job.caseStudy as string]));
 	const ids = jobs.map((job) => job.id);
 
-	function select(page: HTMLElement, id: string) {
+	function select(page: HTMLElement, id: string, updateUrl = false) {
 		const idx = Math.max(0, ids.indexOf(id));
-		for (const b of page.querySelectorAll<HTMLElement>('[data-job]')) b.setAttribute('aria-selected', String(b.dataset.job === ids[idx]));
-		for (const p of page.querySelectorAll<HTMLElement>('[data-job-panel]')) p.classList.toggle('is-active', p.dataset.jobPanel === ids[idx]);
+		const chosen = ids[idx];
+		for (const b of page.querySelectorAll<HTMLElement>('[data-job]')) b.setAttribute('aria-selected', String(b.dataset.job === chosen));
+		for (const p of page.querySelectorAll<HTMLElement>('[data-job-panel]')) p.classList.toggle('is-active', p.dataset.jobPanel === chosen);
 		const fill = page.querySelector<HTMLElement>('[data-timeline-fill]');
 		if (fill) fill.style.width = `${(idx / (ids.length - 1)) * 80}%`;
+		if (updateUrl) {
+			const slug = slugByJob.get(chosen);
+			const nextUrl = slug ? `/projects?project=${slug}` : `/projects#${chosen}`;
+			try {
+				history.replaceState(history.state, '', nextUrl);
+			} catch {}
+		}
 	}
 
 	function fromLocation(search: string, hash: string, fallback: string) {
@@ -83,7 +109,7 @@ const current = jobs[jobs.length - 1].id;
 		const timeline = page.querySelector<HTMLElement>('.timeline') as HTMLElement;
 		timeline.addEventListener('click', (e) => {
 			const b = (e.target as Element).closest<HTMLElement>('[data-job]');
-			if (b) select(page, b.dataset.job as string);
+			if (b) select(page, b.dataset.job as string, true);
 		});
 		timeline.addEventListener('keydown', (e) => {
 			if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
@@ -92,7 +118,7 @@ const current = jobs[jobs.length - 1].id;
 			const cur = stations.indexOf(document.activeElement as HTMLElement);
 			const next = stations[(cur + (e.key === 'ArrowRight' ? 1 : -1) + stations.length) % stations.length];
 			next.focus();
-			select(page, next.dataset.job as string);
+			select(page, next.dataset.job as string, true);
 		});
 	}
 

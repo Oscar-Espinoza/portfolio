@@ -10,6 +10,7 @@ export type LoomOptions = {
 	activeStage?: string;
 	onTelemetry?: (t: LoomTelemetry) => void;
 	onBugEvent?: (e: LoomBugEvent) => void;
+	ready?: Promise<unknown>;
 };
 
 type Packet = {
@@ -51,23 +52,26 @@ export class WorktreeLoom {
 		this.activeStage = opts.activeStage ?? 'guard';
 		this.onTelemetry = opts.onTelemetry ?? (() => {});
 		this.onBugEvent = opts.onBugEvent ?? (() => {});
+		this.seedPackets();
 		this.ro = new ResizeObserver(() => this.resize());
 		this.ro.observe(canvas.parentElement as HTMLElement);
 		this.resize();
-		this.seedPackets();
-		if (reducedMotion()) {
-			this.draw();
-		} else {
-			this.lastTime = performance.now();
-			const loop = (now: number) => {
+		if (!reducedMotion()) {
+			const start = () => {
 				if (!this.running) return;
-				const dt = Math.min(0.05, (now - this.lastTime) / 1000);
-				this.lastTime = now;
-				this.update(dt);
-				this.draw();
+				this.lastTime = performance.now();
+				const loop = (now: number) => {
+					if (!this.running) return;
+					const dt = Math.min(0.05, (now - this.lastTime) / 1000);
+					this.lastTime = now;
+					this.update(dt);
+					this.draw();
+					this.raf = requestAnimationFrame(loop);
+				};
 				this.raf = requestAnimationFrame(loop);
 			};
-			this.raf = requestAnimationFrame(loop);
+			if (opts.ready) opts.ready.then(start, start);
+			else start();
 		}
 	}
 
@@ -84,12 +88,12 @@ export class WorktreeLoom {
 	private resize() {
 		const rect = (this.canvas.parentElement as HTMLElement).getBoundingClientRect();
 		this.w = Math.max(260, Math.floor(rect.width));
-		this.h = Math.max(190, Math.floor(rect.height));
+		this.h = Math.max(170, Math.floor(rect.height));
 		const dpr = Math.min(2, window.devicePixelRatio || 1);
 		this.canvas.width = Math.floor(this.w * dpr);
 		this.canvas.height = Math.floor(this.h * dpr);
 		this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-		if (reducedMotion()) this.draw();
+		this.draw();
 	}
 
 	private palette() {
@@ -110,11 +114,12 @@ export class WorktreeLoom {
 
 	private geometry() {
 		const { w, h } = this;
-		const topPad = 34;
-		const botPad = 30;
+		const compact = h < 220;
+		const topPad = compact ? 24 : 34;
+		const botPad = compact ? 22 : 30;
 		const usableH = h - topPad - botPad;
 		const midY = topPad + usableH * 0.48;
-		const spread = Math.min(usableH * 0.34, 74);
+		const spread = Math.min(usableH * 0.36, 74);
 		return {
 			xBrief: w * 0.08,
 			xForeman: w * 0.24,
@@ -123,7 +128,7 @@ export class WorktreeLoom {
 			xMain: w * 0.93,
 			midY,
 			lanesY: [midY - spread, midY, midY + spread],
-			inboxY: h - 22,
+			inboxY: h - (compact ? 14 : 22),
 		};
 	}
 
