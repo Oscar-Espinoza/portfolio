@@ -1,0 +1,84 @@
+---
+import { Image } from 'astro:assets';
+import { builds } from '../data/builds';
+import { site } from '../data/site';
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const nav = [
+	{ href: '/agents', label: 'Agents', sub: 'Guardrails & loom' },
+	{ href: '/projects', label: 'Work', sub: '5 roles since 2020' },
+	{ href: '/side-projects', label: 'Builds', sub: `${builds.length} projects` },
+	{ href: '/skills', label: 'Skills', sub: 'What I build with' },
+];
+const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
+---
+
+<aside class="dock" aria-label="Site navigation" transition:persist="dock">
+	<a class="dock-tile dock-home" href="/" aria-label={`${site.name}, Home`}>
+		<span class="dock-avatar">
+			{site.portrait ? (
+				<Image
+					src={site.portrait}
+					width={160}
+					widths={[80, 160]}
+					sizes="52px"
+					loading="eager"
+					alt=""
+					data-avatar
+				/>
+			) : null}
+		</span>
+		<span class="dock-home__text">
+			<strong>{site.name}</strong>
+			<small>Home</small>
+		</span>
+	</a>
+
+	<nav class="dock-nav" aria-label="Primary">
+		{nav.map((item) => (
+			<a
+				class="dock-tile dock-link"
+				href={item.href}
+				aria-current={isActive(item.href) ? 'page' : undefined}
+			>
+				<strong>{item.label}</strong>
+				<small>{item.sub}</small>
+			</a>
+		))}
+	</nav>
+
+	<div class="dock-tile dock-utils" role="group" aria-label="Utilities">
+		<button
+			class="tool-btn"
+			type="button"
+			data-guide-toggle
+			aria-expanded="false"
+			aria-controls="guide-popover"
+		>
+			<span>Ask the guide</span>
+			<span class="kbd" aria-hidden="true">?</span>
+		</button>
+		<div class="dock-utils__row">
+			<button
+				class="tool-btn mono"
+				type="button"
+				data-agent-toggle
+				aria-pressed="false"
+				aria-controls="agent-curtain"
+				title="Plain-text context for AI agents"
+			>
+				<span aria-hidden="true">&lt;/&gt;</span>
+				<span>Agent view</span>
+			</button>
+			<button
+				class="tool-btn icon-only"
+				type="button"
+				data-theme-toggle
+				aria-label="Toggle light and dark theme"
+				title="Toggle theme"
+			>
+				<span data-theme-glyph aria-hidden="true">◐</span>
+			</button>
+		</div>
+	</div>
+</aside>
