@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Stop-hook fast check. Args: touched file paths. Runs `astro check` (type-checks .astro/.ts) only when a touched
+# file can affect it. Fails loudly (exit 2) when dependencies are missing; a silent pass would hide real errors.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+relevant=0
+for f in "$@"; do
+  case "$f" in
+    src/*.astro|src/*.ts|src/*/*.astro|src/*/*.ts|src/**/*.astro|src/**/*.ts|astro.config.mjs|tsconfig.json|package.json) relevant=1 ;;
+  esac
+done
+[ "$#" -eq 0 ] && relevant=1
+[ "$relevant" -eq 0 ] && exit 0
+
+if [ ! -d node_modules/astro ] || [ ! -d node_modules/@astrojs/check ]; then
+  echo "fast-check: node_modules missing; run 'bun install' first (check NOT run)" >&2
+  exit 2
+fi
+exec bunx --bun astro check
