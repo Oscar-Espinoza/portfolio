@@ -41,7 +41,9 @@
 	/* Motion & fluid geometry (html stays at 100%) */
 	--ease: cubic-bezier(.22, .85, .24, 1);
 	--m: clamp(9px, 1.4vmin, 18px);
-	--u: clamp(.875rem, calc(.25rem + min(1.55dvh, 1.05vw)), 1.22rem);
+	/* --u: geometry and display type, keeps pace with the frame (~14px at 1351x644, ~19.4px at 1858x917).
+	   --t: reading text and controls in panels, grows much less (~13.7px to ~15.8px). */
+	--u: clamp(.875rem, min(2.17dvh, calc(.25rem + .83vw)), 1.4rem);
 	--t: clamp(.85rem, calc(.53rem + min(.8dvh, .55vw)), 1.02rem);
 	--gap: calc(.72 * var(--u));
 	--radius-frame: calc(2.15 * var(--u));
@@ -129,9 +131,6 @@ button { font: inherit; }
 
 /* ===== The single app frame =========================================================================== */
 .app-frame {
-	--m: clamp(9px, 1.4vmin, 18px);
-	--u: clamp(.875rem, calc(.25rem + min(1.55dvh, 1.05vw)), 1.22rem);
-	--t: clamp(.85rem, calc(.53rem + min(.8dvh, .55vw)), 1.02rem);
 	width: min(calc(100vw - 2 * var(--m)), calc((100dvh - 2 * var(--m)) * 2.22), 1960px);
 	height: min(calc(100dvh - 2 * var(--m)), 1080px);
 	margin: 0 auto;
@@ -146,17 +145,23 @@ button { font: inherit; }
 .app-frame, .app-frame *, .guide-popover, .guide-popover *, .agent-curtain, .agent-curtain * { min-width: 0; }
 
 /* Desktop "app mode": viewport >= 960px wide AND >= 560px tall */
-@media (min-width: 960px) and (min-height: 560px) {
+@media (min-width: 60em) and (min-height: 35em) {
 	body {
 		height: 100dvh;
 		overflow: hidden;
 		display: grid;
 		place-items: center;
+		/* The persisted chrome element is a second, empty grid row: pack the rows so the frame is truly centred. */
+		align-content: center;
 	}
+	/* The home grid is a poster: its reading text grows with the tiles, not at the slower panel rate. */
+	.app-frame--home { --t: calc(.98 * var(--u)); }
 }
 
 /* Scroll mode: viewport < 960px wide OR < 560px tall */
-@media (max-width: 959px), (max-height: 559px) {
+@media (max-width: 59.99em), (max-height: 34.99em) {
+	/* Keep anchor targets and focused controls clear of the sticky top bar on inner views. */
+	html:has(.dock) { scroll-padding-top: 122px; }
 	body {
 		min-height: 100dvh;
 		padding: 10px 0 22px;
@@ -173,7 +178,7 @@ button { font: inherit; }
 	}
 }
 
-@media (min-width: 960px) and (max-height: 559px) {
+@media (min-width: 60em) and (max-height: 34.99em) {
 	.app-frame--home {
 		width: min(calc(100% - 24px), 1240px);
 	}
@@ -232,7 +237,7 @@ button { font: inherit; }
 .tile--hero h1 {
 	max-width: 24ch;
 	margin: 0;
-	font-size: calc(1.92 * var(--u));
+	font-size: calc(2.05 * var(--u));
 	font-weight: 500;
 	letter-spacing: -.055em;
 	line-height: 1.02;
@@ -709,11 +714,11 @@ button { font: inherit; }
 .contact-copy__mobile { display: none; }
 
 /* ===== Scroll mode Home (tablet / mobile / short viewport) ============================================ */
-@media (min-width: 960px) and (max-height: 559px) {
+@media (min-width: 60em) and (max-height: 34.99em) {
 	.bento-grid { height: 590px; }
 }
 
-@media (max-width: 959px) {
+@media (max-width: 59.99em) {
 	.bento-grid {
 		grid-template-columns: repeat(6, minmax(0, 1fr));
 		grid-template-rows: 112px minmax(195px, auto) 200px 220px minmax(175px, auto) minmax(156px, auto) minmax(118px, auto);

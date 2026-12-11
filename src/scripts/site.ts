@@ -13,6 +13,8 @@ declare global {
 const $ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector<T>(sel);
 const $$ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) => [...root.querySelectorAll<T>(sel)];
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* Same breakpoint as the CSS: in em, so a larger default font size falls back to the scrolling layout. */
+const appMode = () => matchMedia('(min-width: 60em) and (min-height: 35em)').matches;
 const root = document.documentElement;
 const trim = (path: string) => path.replace(/\/$/, '') || '/';
 
@@ -85,7 +87,7 @@ const isVisible = (el: Element) => (el as HTMLElement).getClientRects().length >
 function positionGuide() {
 	const pop = popover();
 	if (pop.hidden) return;
-	if (innerWidth < 960 || innerHeight < 560) {
+	if (!appMode()) {
 		pop.style.left = '';
 		pop.style.top = '';
 		pop.style.bottom = '';
@@ -175,7 +177,7 @@ function cursor(label: string) {
 
 async function fly(target: Element | null) {
 	const from = guideOpener && isVisible(guideOpener) ? guideOpener : $('[data-guide-toggle]');
-	if (reduced() || !target || !from || innerWidth < 960) return;
+	if (reduced() || !target || !from || !appMode()) return;
 	const c = cursor('guide');
 	const [x0, y0] = centerOf(from);
 	const [x1, y1] = centerOf(target);
