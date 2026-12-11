@@ -32,7 +32,7 @@ This is Oscar Espinoza’s static Astro portfolio, using TypeScript, Tailwind CS
 - Initialize interactive controls on `astro:page-load` and guard against duplicate bindings. Keep skills content available without JavaScript.
 - Every inner page must have a direct Home link. Detail pages also retain their index links; professional-project return links preserve the selected project.
 - Use Astro’s optimized `Image` component with imported assets, appropriate responsive sizes, dimensions, and accessible alt text. Keep existing crops and layout intact.
-- Public copy names no specific AI models (say Anthropic, OpenAI and Google), no commit counts, no availability claims, and does not name clients or people unless Oscar confirmed them. The Go Nimbly title and description in `src/data/work.ts` stay `TODO-CONFIRM` until Oscar confirms them.
+- Public copy names no specific AI models (say Anthropic, OpenAI and Google), no commit counts, no availability claims, and does not name clients or people unless Oscar confirmed them.
 - Keep content local and repository-supported. Do not invent metrics, outcomes, experience, or production readiness. Omit confidential details and private repository links from public summaries.
 - Verify public source/demo links when adding or changing them. Service links must lead to documentation or safe landing pages, not execution endpoints.
 - Preserve keyboard accessibility, reduced-motion support, and responsive layouts.

@@ -22,9 +22,6 @@ export type Job = {
 	current?: boolean;
 };
 
-/* Marker for fields Oscar has not confirmed yet. Renderers show a neutral fallback instead. */
-export const TODO_CONFIRM = 'TODO-CONFIRM';
-
 export const jobs: Job[] = [
 	{
 		id: 'gcba',
@@ -86,19 +83,13 @@ export const jobs: Job[] = [
 		org: 'Go Nimbly',
 		years: '2026–now',
 		full: 'Go Nimbly',
+		// From his LinkedIn profile, which lists no duties: title, period and tags only. Do not add a description.
+		role: 'Full-stack software engineer · remote',
 		period: 'Sep 2026 – now',
+		what: '',
+		stack: ['TypeScript', 'Full-stack development'],
+		more: [],
 		current: true,
 		viz: 'current',
-		stack: [],
-		more: [],
-		// TODO(oscar): confirm. Oscar has not confirmed his Go Nimbly title or description yet. Replace both
-		// TODO-CONFIRM values below; until then every page shows the neutral "Go Nimbly · Sep 2026 – now" fallback
-		// and no duties are claimed.
-		role: TODO_CONFIRM,
-		what: TODO_CONFIRM,
 	},
 ];
-
-export const confirmed = (value: string) => (value === TODO_CONFIRM ? undefined : value);
-export const jobRole = (job: Job) => confirmed(job.role);
-export const jobSummary = (job: Job) => confirmed(job.what);

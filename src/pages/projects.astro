@@ -1,7 +1,7 @@
 ---
 import ShellLayout from '../layouts/ShellLayout.astro';
 import WorkViz from '../components/WorkViz.astro';
-import { jobRole, jobSummary, jobs } from '../data/work';
+import { jobs } from '../data/work';
 
 const current = jobs[jobs.length - 1].id;
 ---
@@ -29,14 +29,12 @@ const current = jobs[jobs.length - 1].id;
 
 		<section class="panel job-stage" data-mk-panel="work-job" aria-live="polite">
 			{jobs.map((job) => {
-				const role = jobRole(job);
-				const summary = jobSummary(job);
 				return (
 					<article class:list={['job-card', job.id === current && 'is-active']} id={`job-${job.id}`} role="tabpanel" aria-labelledby={`tab-${job.id}`} data-job-panel={job.id}>
 						<div class="job-meta">
 							<h3>{job.full}</h3>
-							<p class="job-role">{role ? `${role} · ${job.period}` : `Current role · ${job.period}`}</p>
-							{summary ? <p class="job-summary">{summary}</p> : null}
+							<p class="job-role">{`${job.role} · ${job.period}`}</p>
+							{job.what ? <p class="job-summary">{job.what}</p> : null}
 							{job.stack.length ? <ul class="tags">{job.stack.map((tag) => <li>{tag}</li>)}</ul> : null}
 							{job.caseStudy ? <div class="job-links"><a href={`/projects/${job.caseStudy}`}>Case study →</a></div> : null}
 							{job.more.length ? (

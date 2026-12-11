@@ -2,7 +2,7 @@
    drift from the site data. */
 import { SITE_URL, site } from './site';
 import { benchmarks, caughtBugs, patterns, providers, raceSteps, review, stages, teams, ticketSpeedReport } from './ai-practice';
-import { jobRole, jobSummary, jobs } from './work';
+import { jobs } from './work';
 import { builds } from './builds';
 
 const github = 'https://github.com/Oscar-Espinoza';
@@ -33,11 +33,9 @@ export function buildContext(): string {
 
 	add('## Work history');
 	for (const job of [...jobs].reverse()) {
-		const role = jobRole(job);
-		const summary = jobSummary(job);
 		const caseLink = job.caseStudy ? ` Case study: ${SITE_URL}/projects/${job.caseStudy}` : '';
-		if (!role && !summary) add(`- ${job.full} (${job.period}): current role.`);
-		else add(`- ${job.full} (${job.period}), ${role?.toLowerCase()}: ${[summary, ...job.more].filter(Boolean).join(' ')}${caseLink}`);
+		const detail = [job.what, ...job.more].filter(Boolean).join(' ');
+		add(`- ${job.full} (${job.period}), ${job.role.toLowerCase()}${job.stack.length && !detail ? `. ${job.stack.join(', ')}` : ''}${detail ? `: ${detail}` : ''}${caseLink}`);
 	}
 	add('');
 

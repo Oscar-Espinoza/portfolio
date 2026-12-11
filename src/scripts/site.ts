@@ -158,11 +158,10 @@ async function loadContext() {
 	if (contextText !== null) return contextText;
 	try {
 		const response = await fetch('/llms.txt');
-		contextText = response.ok ? await response.text() : 'Could not load /llms.txt.';
-	} catch {
-		contextText = 'Could not load /llms.txt.';
-	}
-	return contextText;
+		if (response.ok) return (contextText = await response.text());
+	} catch {}
+	// A failed load is not cached, so the next open retries.
+	return 'Could not load /llms.txt.';
 }
 
 async function setAgentView(open: boolean, opener?: HTMLElement) {
