@@ -39,8 +39,7 @@ export const sideProjects: SideProject[] = [
     "visual": "platform",
     "visualLabels": ["Gestión", "Tienda", "Cuenta"],
     "facts": [
-      { "value": "3,272", "label": "commits, 4 Nov – 11 Dec 2026", "receipt": { "label": "tendo-platform · git log · private repo" } },
-      { "value": "81%", "label": "of commits co-authored by Claude agents", "receipt": { "label": "2,660 Co-Authored-By trailers · private repo" } },
+      { "value": "81%", "label": "of commits co-authored by AI agents", "receipt": { "label": "Co-Authored-By trailers in git log · private repo" } },
       { "value": "114", "label": "database migrations", "receipt": { "label": "internal/platform/db/migrations · private repo" } },
       { "value": "4,536", "label": "tests in the release gate", "receipt": { "label": "STATUS.md · release 7103e4add · private repo" } }
     ],
@@ -62,19 +61,18 @@ export const sideProjects: SideProject[] = [
     "decisions": [
       {
         "title": "Agents as first-class users",
-        "body": "An MCP server exposes the tracker’s tools, with its own card views, so Claude and other assistants can read and update issues directly."
+        "body": "An MCP server exposes the tracker’s tools, with its own card views, so AI assistants can read and update issues directly."
       },
       {
         "title": "Fast feedback over a big suite",
         "body": "A measured performance run cut median CI from 356 s to 44 s and test code by two thirds, keeping the checks that guard behaviour."
       }
     ],
-    "limitations": "No public demo deployment yet. It runs locally or on Vercel with Neon from the README.",
+    "limitations": "No public demo deployment yet. It runs locally or on Vercel with a hosted PostgreSQL database, per the README.",
     "visual": "tracker",
     "visualLabels": ["Triage", "In progress", "Done"],
     "facts": [
-      { "value": "417", "label": "commits since June 2026", "receipt": { "label": "ticket-system · git log", "href": "https://github.com/Oscar-Espinoza/ticket-system/commits/main" } },
-      { "value": "8.1×", "label": "faster CI", "receipt": { "label": "docs/neon-speed/REPORT.md", "href": "https://github.com/Oscar-Espinoza/ticket-system/blob/main/docs/neon-speed/REPORT.md" } },
+      { "value": "8.1×", "label": "faster CI", "receipt": { "label": "Speed report", "href": "https://github.com/Oscar-Espinoza/ticket-system/blob/main/docs/neon-speed/REPORT.md" } },
       { "value": "MCP", "label": "server for AI agents", "receipt": { "label": "docs/MCP.md", "href": "https://github.com/Oscar-Espinoza/ticket-system/blob/main/docs/MCP.md" } }
     ],
     "repoUrl": "https://github.com/Oscar-Espinoza/ticket-system"
