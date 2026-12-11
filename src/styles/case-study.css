@@ -1,0 +1,127 @@
+.project-case__eyebrow { margin: 0; color: var(--accent); font-size: .68rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.project-case__stack { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
+.project-case__stack li { padding: 4px 8px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: .7rem; }
+.project-case__external { display: inline-flex; align-items: center; align-self: flex-start; gap: 7px; font-size: .84rem; font-weight: 600; }
+/* Case studies: the long-form narrative that renders inside the page shell. */
+.project-case { max-width: 860px; }
+.project-case__heading { margin: clamp(28px, 4vh, 44px) 0 clamp(22px, 3vh, 32px); }
+.project-case__heading h1 { margin: 12px 0 0; font-size: clamp(3rem, 8vw, 6rem); font-weight: 500; letter-spacing: -.075em; line-height: .88; }
+.project-case__role { margin: 20px 0 0; color: var(--accent); font-size: .85rem; font-weight: 600; }
+.project-case__description { margin: 14px 0 0; color: var(--muted); font-size: 1.05rem; line-height: 1.62; }
+.project-case__media { display: grid; min-height: clamp(180px, 22vh, 240px); margin: 0; place-items: center; overflow: hidden; border: 1px solid var(--line); border-radius: 24px; background: var(--surface); }
+.project-case__media img { display: block; width: 100%; max-height: 620px; object-fit: contain; }
+/* The cover doubles as a link to the live app; the anchor has to fill the figure so the whole
+   image is the hit area, not just the text-sized inline box it would otherwise collapse to. */
+.project-case__media-link { display: block; width: 100%; transition: opacity .2s ease; }
+.project-case__media-link:hover { opacity: .88; }
+.project-case__details { display: grid; gap: 26px; margin-top: 32px; }
+.project-case__details section { display: grid; gap: 14px; }
+.project-case__impact { margin: 0; font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 500; letter-spacing: -.045em; line-height: 1.1; }
+.project-case__details .project-highlights { display: grid; gap: 11px; margin: 0; }
+.project-case__details .project-highlights li { color: var(--muted); font-size: .95rem; line-height: 1.5; }
+/* Lives in the heading now, above the cover, so it needs its own gap rather than the `margin-top: auto`
+   it inherits from the shared rule, which only made sense as the last item in a flex column. */
+.project-case__external { margin-top: 26px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
+/* Sits under the live link when the linked site no longer behaves the way the case study
+   describes, so nobody clicks through expecting a working product. */
+.project-case__live-note { margin: 9px 0 0; color: var(--muted); font-size: .8rem; line-height: 1.5; }
+
+/* Long-form case study. Only projects that set `caseStudy` render this; the rest keep the
+   condensed `.project-case__details` layout above. */
+.case-study { display: grid; gap: clamp(38px, 5vh, 58px); margin-top: clamp(34px, 4.5vh, 48px); }
+.case-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 0; }
+.case-metric { display: grid; align-content: start; gap: 7px; padding: 18px; border: 1px solid var(--line); border-radius: 20px; background: linear-gradient(155deg, color-mix(in srgb, var(--accent) 10%, var(--surface)), var(--surface)); }
+.case-metric__value { font-size: clamp(1.7rem, 3.4vw, 2.3rem); font-weight: 600; letter-spacing: -.055em; line-height: .95; }
+.case-metric__label { font-size: .82rem; font-weight: 600; letter-spacing: -.01em; }
+.case-metric__note { color: var(--muted); font-size: .74rem; line-height: 1.45; }
+
+.case-section { display: grid; gap: 18px; }
+/* Body copy runs the full 860px column so it lines up with the metric cards and the diagrams
+   rather than stopping short of them. That is a wide measure for prose, so the paragraph rules
+   below carry extra leading to keep long lines trackable. */
+.case-section__body { display: grid; gap: 16px; }
+/* Grid items default to `min-width: auto`, so a wide child (the comparison table, the SVG diagram)
+   stretches this column instead of scrolling inside its own overflow container. Without this the
+   whole page scrolls sideways on narrow screens. */
+.case-section__body > * { min-width: 0; }
+.case-section__heading { position: relative; margin: 0; padding-top: 16px; border-top: 1px solid var(--line); font-size: clamp(1.45rem, 3.2vw, 2rem); font-weight: 500; letter-spacing: -.055em; line-height: 1.05; }
+.case-section__body > p { margin: 0; color: var(--muted); font-size: 1rem; line-height: 1.7; }
+.case-aside { padding-left: 15px; border-left: 2px solid color-mix(in srgb, var(--accent) 55%, transparent); color: var(--muted); font-size: .92rem; font-style: italic; line-height: 1.55; }
+.case-constraints { display: grid; gap: 8px; margin: 4px 0 0; padding: 0; list-style: none; }
+.case-constraints li { position: relative; padding-left: 20px; color: var(--muted); font-size: .93rem; line-height: 1.62; }
+.case-constraints li::before { position: absolute; top: .62em; left: 2px; width: 6px; height: 1px; background: var(--accent); content: ""; }
+
+.case-blocks { display: grid; gap: 26px; }
+.case-block { display: grid; gap: 9px; }
+.case-block__title { margin: 0; font-size: 1.02rem; font-weight: 600; letter-spacing: -.02em; }
+.case-block__body { margin: 0; color: var(--muted); font-size: .97rem; line-height: 1.7; }
+/* Qualified with the parent selector on purpose: the generic `.case-section__body > p` rule above
+   is more specific than a lone `.case-closing`, so an unqualified rule here silently loses on
+   every property they share. This is the payoff line of the page, so it takes full contrast and
+   its own size. */
+.case-section__body > p.case-closing { color: var(--ink); font-size: clamp(1.15rem, 2.4vw, 1.5rem); font-weight: 500; letter-spacing: -.035em; line-height: 1.35; }
+.case-hindsight { display: grid; gap: 13px; margin: 0; padding-left: 19px; }
+.case-hindsight li { color: var(--muted); font-size: .95rem; line-height: 1.62; }
+.case-hindsight b { color: var(--ink); font-weight: 600; }
+
+/* Before/after stack comparison. A table because the content really is tabular, styled to read
+   as a diagram; the wrapper scrolls so it never forces the page to scroll sideways. */
+.case-arch { margin: 4px 0 0; overflow-x: auto; }
+.case-arch__table { width: 100%; border-collapse: collapse; text-align: left; }
+.case-arch__caption { margin-bottom: 12px; color: var(--muted); font-size: .68rem; font-weight: 700; letter-spacing: .12em; text-align: left; text-transform: uppercase; }
+.case-arch__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.case-arch__head { padding: 0 12px 10px; font-size: .7rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.case-arch__head--before { color: var(--muted); }
+.case-arch__head--after { color: var(--accent); }
+.case-arch__layer { padding: 12px 12px 12px 0; font-size: .78rem; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; }
+.case-arch__cell { padding: 12px; border-top: 1px solid var(--line); font-size: .88rem; line-height: 1.4; vertical-align: top; }
+.case-arch__layer { border-top: 1px solid var(--line); }
+.case-arch__cell--before { color: var(--muted); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--muted) 45%, transparent); }
+.case-arch__cell--after { background: color-mix(in srgb, var(--accent) 8%, transparent); font-weight: 500; }
+/* Auth is the one row that did not change; the strike-through and the "after" emphasis would both
+   misrepresent it, so the row opts out of the visual before/after contrast. */
+.case-arch tr:has(.case-arch__cell--same) .case-arch__cell--before { text-decoration: none; }
+.case-arch__cell--same { background: none; color: var(--muted); font-weight: 400; }
+.case-arch__same-note { display: block; margin-top: 3px; color: var(--muted); font-size: .72rem; font-style: italic; opacity: .8; }
+
+.case-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+.case-gallery__item { margin: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); }
+.case-gallery__item img { display: block; width: 100%; height: auto; }
+.case-gallery figcaption { padding: 11px 14px; color: var(--muted); font-size: .8rem; line-height: 1.4; }
+.case-stack { display: grid; gap: 13px; padding-top: 22px; border-top: 1px solid var(--line); }
+
+/* Inline SVG system diagram. Everything is driven by the theme tokens so it reads in both modes;
+   the SVG scales with its viewBox and the wrapper scrolls rather than widening the page. */
+.case-diagram { margin: 4px 0 0; }
+.case-diagram__caption { margin: 0 0 12px; color: var(--muted); font-size: .68rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.case-diagram__scroll { overflow-x: auto; }
+.case-diagram__svg { display: block; width: 100%; min-width: 520px; height: auto; }
+.case-diagram__note { margin: 14px 0 0; color: var(--muted); font-size: .85rem; font-style: italic; line-height: 1.5; }
+.sbd-zone { fill: none; stroke: var(--line); stroke-width: 1; }
+.sbd-zone--mine { fill: color-mix(in srgb, var(--accent) 5%, transparent); }
+.sbd-zone--theirs { stroke-dasharray: 4 4; }
+.sbd-zone-label { fill: var(--muted); font-size: 9px; font-weight: 700; letter-spacing: .14em; }
+.sbd-zone-label--mine { fill: var(--accent); }
+.sbd-box { fill: var(--surface); stroke: var(--line); stroke-width: 1; }
+.sbd-box--accent { stroke: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+.sbd-box--external { fill: var(--surface-soft); stroke-dasharray: 5 4; }
+.sbd-box-title { fill: var(--ink); font-size: 12.5px; font-weight: 600; text-anchor: middle; }
+.sbd-box-title--muted { fill: var(--muted); }
+.sbd-box-sub { fill: var(--muted); font-size: 9.5px; text-anchor: middle; }
+.sbd-box-sub--warn { font-style: italic; }
+.sbd-boundary { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 5; opacity: .6; }
+.sbd-link { fill: none; stroke: var(--muted); stroke-width: 1.4; }
+.sbd-link--dashed { stroke-dasharray: 5 4; }
+.sbd-arrowhead { fill: var(--muted); }
+
+@media (max-width: 640px) {
+	.case-metric { padding: 15px; border-radius: 17px; }
+	.case-arch__layer, .case-arch__cell { padding: 9px 8px; font-size: .8rem; }
+	.case-arch__layer { padding-left: 0; }
+}
+
+@media (max-width: 767px) {
+	.project-case__media { min-height: 0; border-radius: 18px; }
+	.project-case__media img { max-height: none; }
+	.project-case__details { margin-top: 32px; gap: 30px; }
+}

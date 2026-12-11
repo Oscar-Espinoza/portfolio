@@ -1,0 +1,41 @@
+---
+import { guideQuestions } from '../data/guide';
+---
+
+<div class="chrome" transition:persist="chrome">
+	<aside class="guide-popover" id="guide-popover" aria-label="Quick guide" hidden>
+		<div class="gp-head">
+			<span class="eyebrow">Ask the guide</span>
+			<button class="pill-btn gp-close" type="button" id="gp-close" aria-label="Close guide">Esc</button>
+		</div>
+		<div class="gp-qlist">
+			{guideQuestions.map((item, index) => <button class="pill-btn" type="button" data-gq={index} aria-pressed="false">{item.q}</button>)}
+		</div>
+		<div class="gp-answer" id="gp-answer" aria-live="polite" hidden>
+			<p id="gp-text"></p>
+			<button class="gp-go" type="button" id="gp-go">Take me there →</button>
+		</div>
+	</aside>
+
+	<div class="agent-curtain" id="agent-curtain" role="dialog" aria-modal="true" aria-labelledby="agent-title" hidden>
+		<div class="agent-sheet">
+			<div class="agent-sheet-head">
+				<div>
+					<strong id="agent-title">llms.txt</strong>
+					<span id="agent-meta"></span>
+				</div>
+				<div class="agent-sheet-actions">
+					<button class="pill-btn" type="button" id="agent-copy">Copy plain text</button>
+					<button class="pill-btn" type="button" id="agent-close">Close</button>
+				</div>
+			</div>
+			<div class="agent-sheet-body">
+				<pre id="agent-pre" tabindex="0">Loading…</pre>
+			</div>
+			<div class="agent-sheet-foot">
+				<span>Every fact traces to a repo, a commit, or Oscar's confirmation. Private repos are not linked.</span>
+				<span class="mono">Press Esc to return to visual view · same text as <a href="/llms.txt">/llms.txt</a></span>
+			</div>
+		</div>
+	</div>
+</div>

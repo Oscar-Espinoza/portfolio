@@ -1,34 +1,54 @@
 ---
 import '../styles/global.css';
+import '../styles/shell.css';
+import '../styles/case-study.css';
 import { ClientRouter } from 'astro:transitions';
+import Chrome from '../components/Chrome.astro';
+import { SITE_URL, site } from '../data/site';
 
 interface Props {
 	title?: string;
 	description?: string;
 }
 
-const { title = 'Oscar Espinoza', description = 'Portfolio' } = Astro.props;
+const { title = 'Oscar Espinoza', description = site.tagline } = Astro.props;
+
+const person = {
+	'@context': 'https://schema.org',
+	'@type': 'Person',
+	name: site.name,
+	jobTitle: site.role,
+	url: SITE_URL,
+	email: `mailto:${site.email}`,
+	description: site.tagline,
+	sameAs: site.socials.map((social) => social.url.replace(/\/$/, '')),
+};
 ---
 
 <!doctype html>
 <html lang="en" data-theme="system" transition:animate="none">
 	<head>
 		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="description" content={description} />
 		<meta name="theme-color" content="#111111" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" transition:persist="site-favicon" />
+		<link rel="alternate" type="text/plain" href="/llms.txt" title="Plain-text context for AI agents" />
 		<title>{title}</title>
+		<script is:inline type="application/ld+json" set:html={JSON.stringify(person)} />
 		<ClientRouter fallback="swap" />
 		<script is:inline>
             (() => {
                 let saved;
                 try { saved = localStorage.getItem('portfolio-theme'); } catch {}
-                document.documentElement.dataset.theme = saved === 'light' || saved === 'dark' ? saved : 'system';
+                const root = document.documentElement;
+                root.dataset.theme = saved === 'light' || saved === 'dark' ? saved : 'system';
+                root.classList.add('js');
                 if (!window.__portfolioThemeSwap) {
                     window.__portfolioThemeSwap = true;
                     document.addEventListener('astro:before-swap', event => {
                         event.newDocument.documentElement.dataset.theme = document.documentElement.dataset.theme;
+                        event.newDocument.documentElement.classList.add('js');
                     });
                 }
             })();
@@ -36,5 +56,9 @@ const { title = 'Oscar Espinoza', description = 'Portfolio' } = Astro.props;
 	</head>
 	<body>
 		<slot />
+		<Chrome />
+		<script>
+			import '../scripts/site';
+		</script>
 	</body>
 </html>

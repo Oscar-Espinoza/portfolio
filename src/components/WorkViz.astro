@@ -1,0 +1,92 @@
+---
+import type { WorkViz } from '../data/work';
+
+interface Props { kind: WorkViz }
+const { kind } = Astro.props;
+
+const deletBars = [
+	{ title: 'Infrastructure / month', value: '~$200 (est.)', fast: '~$200', slow: '~$2–3K/mo', width: 9 },
+	{ title: 'Admin queries', value: '~1 s', fast: '~1 s', slow: '10 s+', width: 10 },
+	{ title: 'Deploys', value: '10–20 min', fast: '10–20 min', slow: '40–60 min', width: 30 },
+	{ title: 'Wrong invoices', value: '0', fast: '0', slow: 'a few per cycle', width: 3 },
+];
+const swaps = [
+	['Express', 'NestJS'],
+	['MongoDB', 'PostgreSQL (Rust tool)'],
+	['EC2 + FTP', 'Railway + GH Actions'],
+	['Bootstrap', 'Tailwind'],
+];
+---
+
+{kind === 'gcba' && (
+	<>
+		<h4>Where it started</h4>
+		<div class="flow-row">
+			<div class="flow-node">Process<small>as it ran</small></div>
+			<i class="flow-wire" aria-hidden="true"></i>
+			<div class="flow-node">Analysis<small>bottlenecks</small></div>
+			<i class="flow-wire" aria-hidden="true"></i>
+			<div class="flow-node mine">Software spec<small>what to build</small></div>
+		</div>
+	</>
+)}
+
+{kind === 'tsg' && (
+	<>
+		<h4>Manual → automated</h4>
+		<div class="toggle-rows">
+			<div class="toggle-row"><strong>Leads</strong><span><s>retyped by hand</s> → Zoho</span><span class="sw" aria-hidden="true"></span></div>
+			<div class="toggle-row"><strong>Pricing</strong><span><s>developer needed</s> → staff edit</span><span class="sw" aria-hidden="true"></span></div>
+			<div class="toggle-row"><strong>Payments</strong><span><s>offline</s> → online</span><span class="sw" aria-hidden="true"></span></div>
+		</div>
+	</>
+)}
+
+{kind === 'devlabs' && (
+	<>
+		<h4>Caching proxy over an unchangeable 350K catalog</h4>
+		<div class="flow-row">
+			<div class="flow-node">Search UI<small>debounced</small></div>
+			<i class="flow-wire" aria-hidden="true"></i>
+			<div class="flow-node mine">My API<small>cache + server filters</small></div>
+			<i class="flow-wire" aria-hidden="true"></i>
+			<div class="flow-node ext">350K listings<small>third-party catalog</small></div>
+		</div>
+		<div class="bench-item">
+			<div class="bench-head"><strong>Catalog search latency</strong><span>&lt;1 s</span></div>
+			<div class="bench-bar"><i style="--w:18%"></i></div>
+			<div class="bench-scale"><b>&lt;1 s</b><em>multi-second</em></div>
+		</div>
+	</>
+)}
+
+{kind === 'delet' && (
+	<>
+		<h4>Before → after</h4>
+		<div class="bench-list">
+			{deletBars.map((bar) => (
+				<div class="bench-item">
+					<div class="bench-head"><strong>{bar.title}</strong><span>{bar.value}</span></div>
+					<div class="bench-bar"><i style={`--w:${bar.width}%`}></i></div>
+					<div class="bench-scale"><b>{bar.fast}</b><em>{bar.slow}</em></div>
+				</div>
+			))}
+		</div>
+		<h4>Live platform stack swap</h4>
+		<div class="swap-grid">
+			{swaps.map(([from, to]) => <div class="swap-row"><s>{from}</s><span aria-hidden="true">→</span><b>{to}</b></div>)}
+		</div>
+	</>
+)}
+
+{kind === 'current' && (
+	<>
+		<h4>Now</h4>
+		<div class="now-card"><div><strong>Go Nimbly</strong><small>Sep 2026 – now</small></div></div>
+		<h4>Also building</h4>
+		<a class="now-card now-card--link" href="/side-projects/tendo">
+			<div><strong>Tendo</strong><small>My own product · pre-launch · private repo</small></div>
+			<span class="arrow-badge" aria-hidden="true">↗</span>
+		</a>
+	</>
+)}

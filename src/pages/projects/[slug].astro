@@ -1,6 +1,6 @@
 ---
 import { Image } from 'astro:assets';
-import BaseLayout from '../../layouts/BaseLayout.astro';
+import ShellLayout from '../../layouts/ShellLayout.astro';
 import { projects, type Project } from '../../data/site';
 import CaseSection from '../../components/CaseSection.astro';
 import CaseMetrics from '../../components/CaseMetrics.astro';
@@ -20,28 +20,32 @@ const liveLabel = project.liveLabel ?? 'Visit project';
 const study = project.caseStudy;
 ---
 
-<BaseLayout title={`${project.title} | Oscar Espinoza`} description={project.description ?? `Case study for ${project.title}`}>
-	<main class="inner-page project-case">
-		<nav class="page-navigation" aria-label="Page navigation">
-			<a class="back-link" href="/">← Home</a>
-			<a class="back-link" href={`/projects?project=${project.slug}`}>← All projects</a>
-		</nav>
+<ShellLayout title={`${project.title} | Oscar Espinoza`} description={project.description ?? `Case study for ${project.title}`}>
+	<div class="view project-case">
+		<div class="view-head">
+			<nav class="crumbs" aria-label="Page navigation">
+				<a class="back-link" href="/">← Home</a>
+				<a class="back-link" href={`/projects?project=${project.slug}`}>← All work</a>
+			</nav>
+		</div>
 		<article>
-			<header class="project-case__heading">
-				{project.context ? <p class="project-card__context">{project.context}</p> : null}
-				<h1>{project.title}</h1>
-				{project.role ? <p class="project-case__role">{project.role}</p> : null}
-				{project.description ? <p class="project-case__description">{project.description}</p> : null}
-				{project.liveUrl ? <a class="project-case__external" href={project.liveUrl} target="_blank" rel="noreferrer">{liveLabel} <span aria-hidden="true">↗</span></a> : null}
-				{project.liveNote ? <p class="project-case__live-note">{project.liveNote}</p> : null}
-			</header>
-			{project.cover ? (
-				<figure class="project-case__media">
-					{project.liveUrl
-						? <a class="project-case__media-link" href={project.liveUrl} target="_blank" rel="noreferrer" aria-label={`${liveLabel} (opens in a new tab)`}><Image src={project.cover} width={1720} widths={[480, 860, 1280, 1720]} sizes="(max-width: 900px) calc(100vw - 40px), 860px" loading="eager" alt={coverAlt} /></a>
-						: <Image src={project.cover} width={1720} widths={[480, 860, 1280, 1720]} sizes="(max-width: 900px) calc(100vw - 40px), 860px" loading="eager" alt={coverAlt} />}
-				</figure>
-			) : null}
+			<div class="panel case-head" data-mk-panel={`case-${project.slug}`}>
+				<header class="project-case__heading">
+					{project.context ? <p class="project-case__eyebrow">{project.context}</p> : null}
+					<h1>{project.title}</h1>
+					{project.role ? <p class="project-case__role">{project.role}</p> : null}
+					{project.description ? <p class="project-case__description">{project.description}</p> : null}
+					{project.liveUrl ? <a class="project-case__external" href={project.liveUrl} target="_blank" rel="noreferrer">{liveLabel} <span aria-hidden="true">↗</span></a> : null}
+					{project.liveNote ? <p class="project-case__live-note">{project.liveNote}</p> : null}
+				</header>
+				{project.cover ? (
+					<figure class="project-case__media">
+						{project.liveUrl
+							? <a class="project-case__media-link" href={project.liveUrl} target="_blank" rel="noreferrer" aria-label={`${liveLabel} (opens in a new tab)`}><Image src={project.cover} width={1720} widths={[480, 860, 1280, 1720]} sizes="(max-width: 900px) calc(100vw - 40px), 860px" loading="eager" alt={coverAlt} /></a>
+							: <Image src={project.cover} width={1720} widths={[480, 860, 1280, 1720]} sizes="(max-width: 900px) calc(100vw - 40px), 860px" loading="eager" alt={coverAlt} />}
+					</figure>
+				) : null}
+			</div>
 			{study ? (
 				<div class="case-study">
 					<CaseMetrics metrics={study.results.metrics} />
@@ -129,5 +133,5 @@ const study = project.caseStudy;
 				</div>
 			)}
 		</article>
-	</main>
-</BaseLayout>
+	</div>
+</ShellLayout>

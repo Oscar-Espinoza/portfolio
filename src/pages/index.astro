@@ -5,20 +5,23 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import ProjectVisual from '../components/ProjectVisual.astro';
 import SocialGrid from '../components/SocialGrid.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
-import { sideProjects } from '../data/side-projects';
+import { builds } from '../data/builds';
 import { projects, site } from '../data/site';
 
 const featured = projects.filter((project) => project.featured).slice(0, 2);
-const previewSkills = ['TypeScript', 'NestJS', 'PostgreSQL', 'React', 'AWS'];
+const steps = ['Brief', 'Worktrees', 'Guardrails', 'Review', 'main'];
 ---
 
-<BaseLayout description="The portfolio of Oscar Espinoza">
+<BaseLayout description={site.tagline}>
 	<main class="site-shell">
 		<section class="bento-grid" aria-label="Portfolio overview">
 			<div class="tile tile--hero">
-				<p class="eyebrow">Portfolio</p>
-				<h1>Hi, I’m {site.name}</h1>
-				{site.role ? <p class="hero-copy">{site.role}</p> : null}
+				<div class="hero-top">
+					<p class="eyebrow">{site.name} · {site.role}</p>
+					<button class="ask-btn" type="button" data-guide-toggle aria-expanded="false" aria-controls="guide-popover">Ask the guide <span class="kbd" aria-hidden="true">?</span></button>
+				</div>
+				<h1>{site.heroLead}</h1>
+				<p class="hero-copy">{site.heroTail}</p>
 			</div>
 
 			<ProjectVisual project={featured[0]} index={1} />
@@ -32,10 +35,11 @@ const previewSkills = ['TypeScript', 'NestJS', 'PostgreSQL', 'React', 'AWS'];
 
 			<div class="tile tile--about">
 				<p class="eyebrow">About</p>
-				<p>Product-driven full-stack developer. I ship production-grade web apps with modern React, Node, and cloud tooling.</p>
+				<p>{site.about}</p>
+				<a class="about-link" href="/skills">What I build with <span aria-hidden="true">↗</span></a>
 			</div>
 
-			<a class="tile tile--projects-link route-tile" href="/projects">
+			<a class="tile tile--projects-link route-tile" href="/projects" data-mk="work">
 				<span class="eyebrow">Work</span>
 				<span>Selected projects</span>
 				<small>{projects.map((project) => project.title).join(' · ')}</small>
@@ -44,17 +48,25 @@ const previewSkills = ['TypeScript', 'NestJS', 'PostgreSQL', 'React', 'AWS'];
 
 			<AccentTile image={site.accent} class="tile--open" />
 
-			<a class="tile tile--skills route-tile" href="/skills">
-				<span class="eyebrow">Stack</span>
-				<span>What I build with</span>
-				{previewSkills.length ? <small>{previewSkills.join(' · ')}</small> : null}
+			<a class="tile tile--agents route-tile" href="/agents" data-mk="agents">
+				<span class="eyebrow">Agents</span>
+				<span>How I direct AI agents</span>
+				<div class="pipeline" aria-hidden="true">
+					{steps.map((step, index) => (
+						<>
+							{index > 0 ? <i></i> : null}
+							<span class:list={['pipeline__step', step === 'Guardrails' && 'pipeline__step--gate']}>{step}</span>
+						</>
+					))}
+					<em class="pipeline__packet"></em>
+				</div>
 				<b aria-hidden="true">↗</b>
 			</a>
 
 			<a class="tile tile--status side-projects-tile" href="/side-projects">
                 <span class="eyebrow">Explore</span>
-                <span>Side projects</span>
-                <small>{sideProjects.length} projects <b aria-hidden="true">↗</b></small>
+                <span>Builds</span>
+                <small>{builds.length} projects <b aria-hidden="true">↗</b></small>
             </a>
 
 			<div class="tile tile--theme"><ThemeToggle /></div>
@@ -63,10 +75,10 @@ const previewSkills = ['TypeScript', 'NestJS', 'PostgreSQL', 'React', 'AWS'];
 				<span class="contact-copy"><span class="contact-copy__desktop">Have a project in mind?</span><span class="contact-copy__mobile">Let’s talk</span></span>
 				{site.email ? (
 					<>
-						<p id="contact-email" class="contact-email">{site.email}</p>
-						<button id="copy-email-button" class="copy-email-button" type="button">
+						<p class="contact-email">{site.email}</p>
+						<button class="copy-email-button" type="button" data-copy-email={site.email}>
 							<span class="copy-email-button__icon" aria-hidden="true">⧉</span>
-							<span id="copy-email-label" aria-live="polite">Copy email</span>
+							<span data-copy-label aria-live="polite">Copy email</span>
 						</button>
 					</>
 				) : null}
@@ -74,40 +86,3 @@ const previewSkills = ['TypeScript', 'NestJS', 'PostgreSQL', 'React', 'AWS'];
 		</section>
 	</main>
 </BaseLayout>
-
-<script>
-	function setupCopyEmail() {
-		const button = document.getElementById('copy-email-button');
-		const emailElement = document.getElementById('contact-email');
-		const label = document.getElementById('copy-email-label');
-		if (!(button instanceof HTMLButtonElement) || !emailElement || !label) return;
-		if (button.dataset.bound === 'true') return;
-		button.dataset.bound = 'true';
-
-		let resetTimer: ReturnType<typeof setTimeout> | undefined;
-		button.addEventListener('click', async () => {
-			const email = emailElement.textContent?.trim() ?? '';
-			clearTimeout(resetTimer);
-
-			try {
-				await navigator.clipboard.writeText(email);
-				label.textContent = 'Copied';
-				button.classList.add('copy-email-button--copied');
-			} catch {
-				const range = document.createRange();
-				range.selectNodeContents(emailElement);
-				const selection = window.getSelection();
-				selection?.removeAllRanges();
-				selection?.addRange(range);
-				label.textContent = 'Press ⌘C';
-			}
-
-			resetTimer = setTimeout(() => {
-				label.textContent = 'Copy email';
-				button.classList.remove('copy-email-button--copied');
-			}, 2000);
-		});
-	}
-
-	document.addEventListener('astro:page-load', setupCopyEmail);
-</script>

@@ -1,11 +1,10 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
+import ShellLayout from '../layouts/ShellLayout.astro';
 import { capabilities } from '../data/skills';
 ---
-<BaseLayout title="Skills | Oscar Espinoza" description="What I build with: interfaces, backend systems, delivery, and connected AI.">
- <main class="inner-page skills-page">
-  <a class="back-link" href="/">← Home</a>
-  <header class="page-heading expressive-heading"><p class="eyebrow">Skills / A working toolkit</p><h1>What I build with</h1><p>From the first interaction<br />to the systems behind it.</p></header>
+<ShellLayout title="Skills | Oscar Espinoza" description="What I build with: interfaces, backend systems, delivery, and connected AI.">
+ <div class="view skills-page">
+  <div class="view-head"><div><a class="back-link" href="/">← Home</a><h1 class="view-title">What I build with</h1></div></div>
   <div class="workbench" data-workbench>
    <div class="capability-controls" aria-label="Choose a capability" hidden>
     {capabilities.map((item,i) => <button type="button" id={`control-${item.id}`} data-capability={item.id} aria-controls={`panel-${item.id}`} aria-pressed={item.id === 'ai-automation'}><span class="capability-number">0{i+1}</span><span>{item.title}</span><b aria-hidden="true">↗</b></button>)}
@@ -26,9 +25,9 @@ import { capabilities } from '../data/skills';
     </ol>
    </section>
   </div>
-  <footer class="side-footer"><a href="/side-projects">Explore side projects ↗</a><a href="/projects">Selected projects ↗</a></footer>
- </main>
-</BaseLayout>
+  <footer class="detail-foot"><a href="/side-projects">Explore builds ↗</a><a href="/projects">Work ↗</a></footer>
+ </div>
+</ShellLayout>
 <script>
  function setupWorkbench() {
   const workbench = document.querySelector<HTMLElement>('[data-workbench]');

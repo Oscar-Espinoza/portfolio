@@ -1,16 +1,67 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import SideProjectVisual from '../components/SideProjectVisual.astro';
-import { sideProjects } from '../data/side-projects';
+import ShellLayout from '../layouts/ShellLayout.astro';
+import BuildArt from '../components/BuildArt.astro';
+import { buildFilters, builds } from '../data/builds';
 ---
-<BaseLayout title="Side projects | Oscar Espinoza" description="Eight independent explorations in useful software, connected AI, and playful systems.">
- <main class="inner-page side-index">
-  <a class="back-link" href="/">← Home</a>
-  <header class="page-heading expressive-heading"><p class="eyebrow">Independent explorations / 01—08</p><h1>Side projects</h1><p>Useful tools. Playful systems.<br />Ideas taken far enough to learn from.</p></header>
-  <div class="side-gallery">{sideProjects.map((project,i) => <a class="side-card" href={`/side-projects/${project.slug}`}>
-   <SideProjectVisual project={project} />
-   <div class="side-card__body"><span class="eyebrow">0{i+1} / {project.stack.slice(0,2).join(' + ')}</span><h2>{project.title}<span aria-hidden="true">↗</span></h2><p>{project.description}</p><ul class="tool-tags">{project.stack.slice(0,4).map(tool => <li>{tool}</li>)}</ul></div>
-  </a>)}</div>
-  <footer class="side-footer"><a href="/projects">Selected projects ↗</a><a href="/skills">What I build with ↗</a></footer>
- </main>
-</BaseLayout>
+
+<ShellLayout title="Builds | Oscar Espinoza" description="Things Oscar built on his own: a business platform for Argentine shops, an MCP-ready ticket tracker, live demos and a Rust simulation.">
+	<div class="view" data-builds-page>
+		<div class="view-head">
+			<div>
+				<a class="back-link" href="/">← Home</a>
+				<h1 class="view-title">Builds</h1>
+			</div>
+			<div class="filter-row" role="group" aria-label="Filter builds" data-build-filters>
+				{buildFilters.map((filter, i) => <button class="pill-btn" type="button" data-filter={filter.key} aria-pressed={(i === 0) ? 'true' : 'false'}>{filter.label}</button>)}
+			</div>
+		</div>
+
+		<div class="build-cards" data-build-cards>
+			{builds.map((build) => (
+				<a class="b-card" href={`/side-projects/${build.slug}`} data-tags={build.tags.join(' ')} data-mk={`build-${build.slug}`}>
+					<div class="b-art"><BuildArt kind={build.art} /></div>
+					<h3>{build.title}<span>{build.metric}</span></h3>
+					<p>{build.line}</p>
+					<span class:list={['b-status', build.status.startsWith('Live') && 'live']}>{build.status}</span>
+				</a>
+			))}
+		</div>
+		<p class="empty-note" data-build-empty hidden>No builds match this filter.</p>
+	</div>
+</ShellLayout>
+
+<script>
+	function apply(page: HTMLElement, filter: string) {
+		const buttons = [...page.querySelectorAll<HTMLElement>('[data-filter]')];
+		const keys = buttons.map((b) => b.dataset.filter);
+		const active = keys.includes(filter) ? filter : 'all';
+		for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.filter === active));
+		let shown = 0;
+		for (const card of page.querySelectorAll<HTMLElement>('.b-card')) {
+			const hide = active !== 'all' && !(card.dataset.tags ?? '').split(' ').includes(active);
+			card.hidden = hide;
+			if (!hide) shown++;
+		}
+		const empty = page.querySelector<HTMLElement>('[data-build-empty]');
+		if (empty) empty.hidden = shown > 0;
+	}
+
+	function init() {
+		const page = document.querySelector<HTMLElement>('[data-builds-page]');
+		if (!page || page.dataset.bound === 'true') return;
+		page.dataset.bound = 'true';
+		apply(page, new URLSearchParams(location.search).get('filter') ?? 'all');
+		page.querySelector('[data-build-filters]')?.addEventListener('click', (e) => {
+			const b = (e.target as Element).closest<HTMLElement>('[data-filter]');
+			if (b) apply(page, b.dataset.filter as string);
+		});
+	}
+
+	document.addEventListener('astro:page-load', init);
+	document.addEventListener('portfolio:params', (event) => {
+		const page = document.querySelector<HTMLElement>('[data-builds-page]');
+		if (!page) return;
+		const { search = '' } = (event as CustomEvent<{ search?: string }>).detail;
+		apply(page, new URLSearchParams(search).get('filter') ?? 'all');
+	});
+</script>

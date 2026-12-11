@@ -1,13 +1,108 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import ProjectScroller from '../components/ProjectScroller.astro';
-import { projects } from '../data/site';
+import ShellLayout from '../layouts/ShellLayout.astro';
+import WorkViz from '../components/WorkViz.astro';
+import { jobRole, jobSummary, jobs } from '../data/work';
+
+const current = jobs[jobs.length - 1].id;
 ---
 
-<BaseLayout title="Projects | Oscar Espinoza" description="Selected work by Oscar Espinoza">
-	<main class="inner-page">
-		<a class="back-link" href="/">← Home</a>
-		<header class="page-heading"><h1>Selected projects</h1></header>
-		<ProjectScroller projects={projects} />
-	</main>
-</BaseLayout>
+<ShellLayout title="Work | Oscar Espinoza" description="Five roles since 2020: functional analyst, then full-stack developer and engineer, now at Go Nimbly.">
+	<div class="view" data-work-page data-default-job={current}>
+		<div class="view-head">
+			<div>
+				<a class="back-link" href="/">← Home</a>
+				<h1 class="view-title">Five roles since 2020, owning what ships.</h1>
+			</div>
+		</div>
+
+		<section class="panel" data-mk-panel="work" aria-label="Work timeline">
+			<div class="timeline" role="tablist" aria-label="Work history timeline">
+				<span class="timeline-fill" data-timeline-fill style="width:80%"></span>
+				{jobs.map((job) => (
+					<button class="station" type="button" role="tab" id={`tab-${job.id}`} aria-controls={`job-${job.id}`} data-job={job.id} aria-selected={(job.id === current) ? 'true' : 'false'}>
+						<strong>{job.org}</strong>
+						<small>{job.years}</small>
+					</button>
+				))}
+			</div>
+		</section>
+
+		<section class="panel job-stage" data-mk-panel="work-job" aria-live="polite">
+			{jobs.map((job) => {
+				const role = jobRole(job);
+				const summary = jobSummary(job);
+				return (
+					<article class:list={['job-card', job.id === current && 'is-active']} id={`job-${job.id}`} role="tabpanel" aria-labelledby={`tab-${job.id}`} data-job-panel={job.id}>
+						<div class="job-meta">
+							<h3>{job.full}</h3>
+							<p class="job-role">{role ? `${role} · ${job.period}` : `Current role · ${job.period}`}</p>
+							{summary ? <p class="job-summary">{summary}</p> : null}
+							{job.stack.length ? <ul class="tags">{job.stack.map((tag) => <li>{tag}</li>)}</ul> : null}
+							{job.caseStudy ? <div class="job-links"><a href={`/projects/${job.caseStudy}`}>Case study →</a></div> : null}
+							{job.more.length ? (
+								<details class="more">
+									<summary>More detail</summary>
+									<ul>{job.more.map((line) => <li>{line}</li>)}</ul>
+								</details>
+							) : null}
+						</div>
+						<div class="viz-box"><WorkViz kind={job.viz} /></div>
+					</article>
+				);
+			})}
+		</section>
+	</div>
+</ShellLayout>
+
+<script>
+	import { jobs } from '../data/work';
+
+	/* Case-study slug -> job, so /projects?project=delet-admin (used by the case-study back link and the guide)
+	   opens the matching role. */
+	const bySlug = new Map(jobs.filter((job) => job.caseStudy).map((job) => [job.caseStudy as string, job.id]));
+	const ids = jobs.map((job) => job.id);
+
+	function select(page: HTMLElement, id: string) {
+		const idx = Math.max(0, ids.indexOf(id));
+		for (const b of page.querySelectorAll<HTMLElement>('[data-job]')) b.setAttribute('aria-selected', String(b.dataset.job === ids[idx]));
+		for (const p of page.querySelectorAll<HTMLElement>('[data-job-panel]')) p.classList.toggle('is-active', p.dataset.jobPanel === ids[idx]);
+		const fill = page.querySelector<HTMLElement>('[data-timeline-fill]');
+		if (fill) fill.style.width = `${(idx / (ids.length - 1)) * 80}%`;
+	}
+
+	function fromLocation(search: string, hash: string, fallback: string) {
+		const project = new URLSearchParams(search).get('project');
+		const wanted = (project && bySlug.get(project)) || hash.replace('#', '');
+		return ids.includes(wanted ?? '') ? (wanted as string) : fallback;
+	}
+
+	function init() {
+		const page = document.querySelector<HTMLElement>('[data-work-page]');
+		if (!page || page.dataset.bound === 'true') return;
+		page.dataset.bound = 'true';
+		const fallback = page.dataset.defaultJob as string;
+		select(page, fromLocation(location.search, location.hash, fallback));
+		const timeline = page.querySelector<HTMLElement>('.timeline') as HTMLElement;
+		timeline.addEventListener('click', (e) => {
+			const b = (e.target as Element).closest<HTMLElement>('[data-job]');
+			if (b) select(page, b.dataset.job as string);
+		});
+		timeline.addEventListener('keydown', (e) => {
+			if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+			e.preventDefault();
+			const stations = [...timeline.querySelectorAll<HTMLElement>('[data-job]')];
+			const cur = stations.indexOf(document.activeElement as HTMLElement);
+			const next = stations[(cur + (e.key === 'ArrowRight' ? 1 : -1) + stations.length) % stations.length];
+			next.focus();
+			select(page, next.dataset.job as string);
+		});
+	}
+
+	document.addEventListener('astro:page-load', init);
+	document.addEventListener('portfolio:params', (event) => {
+		const page = document.querySelector<HTMLElement>('[data-work-page]');
+		if (!page) return;
+		const { search = '', hash = '' } = (event as CustomEvent<{ search?: string; hash?: string }>).detail;
+		select(page, fromLocation(search, hash, page.dataset.defaultJob as string));
+	});
+</script>

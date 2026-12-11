@@ -1,0 +1,18 @@
+---
+import type { ArtKind } from '../data/builds';
+
+interface Props { kind: ArtKind }
+const { kind } = Astro.props;
+const bars = [52, 90, 40, 74];
+---
+
+{kind === 'apps' && <div class="art-apps"><i></i><i></i><i></i></div>}
+{kind === 'kanban' && <div class="art-kanban"><div><i class="mv"></i><i></i></div><div><i></i><i></i><i></i></div><div><i></i></div></div>}
+{kind === 'chat' && <div class="art-chat"><i></i><i></i><i></i></div>}
+{kind === 'cards' && <div class="art-cards"><i></i><i></i><i></i></div>}
+{kind === 'bars' && <div class="art-bars">{bars.map((h) => <i style={`height:${h}%`}></i>)}</div>}
+{kind === 'plug' && <div class="art-plug">ERP<b>MCP</b>AI</div>}
+{kind === 'pulse' && <svg class="art-pulse" viewBox="0 0 100 38" aria-hidden="true"><path d="M0 20h28l6-13 8 24 7-16 5 5h46"></path></svg>}
+{kind === 'orbit' && <div class="art-orbit"><i></i></div>}
+{kind === 'matrix' && <div class="art-matrix"><i></i><i></i><i></i><i class="hot"></i><i></i><i></i><i></i><i></i><i class="hot"></i></div>}
+{kind === 'doc' && <div class="art-doc"><i></i><i></i><i></i><i></i></div>}
