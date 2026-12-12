@@ -1,0 +1,11 @@
+---
+import type { Receipt } from '../data/ai-practice';
+
+interface Props { receipt: Receipt; tone?: 'bad' }
+const { receipt, tone } = Astro.props;
+const cls = ['rcpt', receipt.private && 'private', tone].filter(Boolean).join(' ');
+---
+
+{receipt.href
+	? <a class={cls} href={receipt.href} target="_blank" rel="noopener">{receipt.label} ↗</a>
+	: <span class={cls}>{receipt.label}</span>}

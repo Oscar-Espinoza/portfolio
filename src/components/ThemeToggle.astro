@@ -1,31 +1,5 @@
-<button class="theme-toggle" type="button" aria-label="Change color theme" aria-pressed="false">
+<button class="theme-toggle" type="button" data-theme-toggle aria-label="Change color theme" aria-pressed="false">
 	<span class="theme-icon theme-icon--light" aria-hidden="true">☀</span>
 	<span class="theme-icon theme-icon--dark" aria-hidden="true">☾</span>
 	<span class="sr-only">Toggle light and dark mode</span>
 </button>
-
-<script>
-	function setupThemeToggle() {
-		const button = document.querySelector<HTMLButtonElement>('.theme-toggle');
-		if (!button || button.dataset.ready) return;
-		button.dataset.ready = 'true';
-		const root = document.documentElement;
-		const preference = window.matchMedia('(prefers-color-scheme: dark)');
-
-		const isDark = () => (root.dataset.theme === 'system' ? preference.matches : root.dataset.theme === 'dark');
-		const sync = () => button.setAttribute('aria-pressed', String(isDark()));
-		sync();
-
-		button.addEventListener('click', () => {
-			const next = isDark() ? 'light' : 'dark';
-			root.dataset.theme = next;
-			localStorage.setItem('portfolio-theme', next);
-			sync();
-		});
-
-		preference.addEventListener('change', sync);
-		document.addEventListener('astro:before-swap', () => preference.removeEventListener('change', sync), { once: true });
-	}
-
-	document.addEventListener('astro:page-load', setupThemeToggle);
-</script>

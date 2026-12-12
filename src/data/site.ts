@@ -54,21 +54,24 @@ export type Project = {
 export type AccentImage = { src: ImageMetadata; alt?: string; caption?: string };
 
 export type SkillGroup = { title: string; skills: string[] };
-export type Experience = {
-	role: string;
-	company: string;
-	period: string;
-	summary: string[];
-};
+
+export const SITE_URL = 'https://oscar-espinoza.netlify.app';
 
 export const site = {
 	name: 'Oscar Espinoza',
-	role: 'Full-Stack Product Engineer',
+	role: 'Full-stack product engineer',
+	/* The one-line positioning. Both halves are backed on /agents (method, guardrails, receipts) and by the
+	   case studies (production experience). The hero shows the two halves on separate lines. */
+	tagline: 'I ship production software with AI agents, and build the guardrails that keep them honest.',
+	heroLead: 'I ship production software with AI agents.',
+	heroTail: 'And I build the guardrails that keep them honest.',
+	/* About tile: the positioning, in the first person. */
+	about:
+		'Full-stack product engineer. I direct coding agents: they write most of the code, and I decide what is built, how it is checked and what merges.',
 	intro:
-		'Full-stack developer with 5+ years of experience building enterprise web applications. Most recently I rebuilt Delet’s property operations platform end to end, across React, Next.js, Node.js, and AWS.',
+		'Full-stack engineer with 5+ years of building production web apps. I rebuilt Delet’s property operations platform end to end, and I now build with teams of coding agents: they write most of the code, I decide what is built, how it is checked and what merges.',
 	email: 'oscardavid2094@gmail.com',
 	location: undefined,
-	availability: 'Open to new work',
 	portrait: portrait,
 	/* Fills the open bento tile. Swap the file to change it. */
 	accent: { src: setup, alt: 'My desk setup: three monitors on a standing desk' } as AccentImage | undefined,
@@ -422,34 +425,4 @@ export const skillGroups: SkillGroup[] = [
 	{ title: 'Front-end', skills: ['JavaScript', 'TypeScript', 'React', 'Next.js', 'Tailwind CSS'] },
 	{ title: 'Back-end', skills: ['Node.js', 'Express.js', 'NestJS', 'MongoDB', 'PostgreSQL'] },
 	{ title: 'DevOps & Tools', skills: ['AWS', 'Docker', 'Git', 'Railway', 'GitHub Actions', 'PostHog', 'Linear'] },
-];
-
-export const experiences: Experience[] = [
-	{
-		role: 'Full-stack Developer', company: 'Delet', period: 'March 2024 – August 2026',
-		summary: [
-			'Built enterprise web applications with React and Express.js while managing AWS Cognito, S3, and EC2.',
-			'Integrated August, Textgrid, and Zillow APIs and designed normalized database structures.',
-		],
-	},
-	{
-		role: 'Full-stack Developer', company: 'DevLabs', period: 'February 2022 – February 2024',
-		summary: [
-			'Built documented web applications with Next.js and TypeScript and scalable Express/Node.js services.',
-			'Spent the first year on internal tooling, then a year as the assigned engineer on Yovivo, a client extended-stay booking platform.',
-		],
-	},
-	{
-		role: 'Full-stack Developer', company: 'TSG Proadvisor', period: 'January 2021 – February 2022',
-		summary: [
-			'Built the company marketing site in Next.js with an Express and PostgreSQL backend.',
-			'Integrated Zoho for lead capture, online payments, and staff-editable pricing, removing three manual processes.',
-		],
-	},
-	{
-		role: 'Functional Analyst', company: 'Buenos Aires City Government', period: 'January 2020 – December 2020',
-		summary: [
-			'Analyzed business processes and identified opportunities for improvement through IT solutions.',
-		],
-	},
 ];

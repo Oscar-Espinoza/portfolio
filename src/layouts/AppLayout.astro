@@ -1,0 +1,37 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Dock from '../components/Dock.astro';
+
+interface Props {
+	title: string;
+	description?: string;
+	panelKey?: string;
+	bodyClass?: string;
+}
+
+const { title, description, panelKey, bodyClass } = Astro.props;
+---
+
+<BaseLayout title={title} description={description}>
+	<div class="app-frame app-frame--view">
+		<Dock />
+		<main
+			class="stage-panel"
+			id="stage"
+			tabindex="-1"
+			data-stage-panel={panelKey}
+		>
+			<header class="panel-head">
+				<div class="panel-head__start">
+					<slot name="head-start" />
+				</div>
+				<div class="panel-head__end">
+					<slot name="head-end" />
+				</div>
+			</header>
+			<div class:list={['panel-body', bodyClass]} id="panel-body">
+				<slot />
+			</div>
+		</main>
+	</div>
+</BaseLayout>
