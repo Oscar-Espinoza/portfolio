@@ -196,14 +196,14 @@ async function takeMeThere(item: GuideQuestion) {
 	setGuideOpen(false);
 	const samePath = trim(location.pathname) === item.path;
 	const anchored = item.hash ? $(item.hash) : null;
-	const link = $$<HTMLAnchorElement>(`a[href="${item.path}"]`).find(isVisible) ?? null;
+	const link = $$<HTMLAnchorElement>('a[href^="/"]').find((a) => trim(a.pathname) === item.path && isVisible(a)) ?? null;
 	await fly(samePath ? (anchored ?? link) : link);
 	const detail = { search: item.search ?? '', hash: item.hash ?? '' };
 	if (samePath) {
 		document.dispatchEvent(new CustomEvent('portfolio:params', { detail }));
 		return;
 	}
-	await navigate(`${item.path}${detail.search}${detail.hash}`, { sourceElement: link ?? undefined });
+	await navigate(`${item.path}/${detail.search}${detail.hash}`, { sourceElement: link ?? undefined });
 }
 
 /* ---------------------------------------------------------------------------------------------------------------
@@ -255,8 +255,8 @@ function parentRouteFor(pathname: string): string | null {
 	const p = trim(pathname);
 	if (p === '/') return null;
 	const caseMatch = p.match(/^\/projects\/([^/]+)$/);
-	if (caseMatch) return `/projects?project=${caseMatch[1]}`;
-	if (/^\/side-projects\/[^/]+$/.test(p)) return '/side-projects';
+	if (caseMatch) return `/projects/?project=${caseMatch[1]}`;
+	if (/^\/side-projects\/[^/]+$/.test(p)) return '/side-projects/';
 	return '/';
 }
 
@@ -493,4 +493,42 @@ document.addEventListener('astro:after-swap', () => {
 	if (body) {
 		body.scrollTop = lastNavigationType === 'traverse' ? (scrollMemo.get(location.pathname + location.search) ?? 0) : 0;
 	}
+});
+
+/* ---------------------------------------------------------------------------------------------------------------
+   Warm-up: Astro prefetches the page behind each visible link. Once the current view is idle, also fetch the
+   first pictures and the page script of those views, so the first click opens with its content already there.
+   --------------------------------------------------------------------------------------------------------------- */
+const warmed = new Set<string>();
+
+function warmLinkedViews() {
+	const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+	if (!appMode() || connection?.saveData || /2g/.test(connection?.effectiveType ?? '')) return;
+	const paths = new Set($$<HTMLAnchorElement>('a[href^="/"]').filter(isVisible).map((a) => a.pathname));
+	for (const path of paths) {
+		if (warmed.has(path) || path === location.pathname || path.includes('.')) continue;
+		warmed.add(path);
+		fetch(path, { cache: 'force-cache' })
+			.then((response) => (response.ok ? response.text() : ''))
+			.then((html) => {
+				const doc = new DOMParser().parseFromString(html, 'text/html');
+				for (const source of [...doc.querySelectorAll('img')].slice(0, 8)) {
+					const img = new Image();
+					img.sizes = source.sizes;
+					img.srcset = source.srcset;
+					img.src = source.getAttribute('src') ?? '';
+				}
+				for (const script of doc.querySelectorAll('script[type="module"][src]')) {
+					const link = document.createElement('link');
+					link.rel = 'modulepreload';
+					link.href = script.getAttribute('src')!;
+					document.head.append(link);
+				}
+			})
+			.catch(() => {});
+	}
+}
+
+document.addEventListener('astro:page-load', () => {
+	setTimeout(() => (window.requestIdleCallback ?? setTimeout)(warmLinkedViews), 900);
 });

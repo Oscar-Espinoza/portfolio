@@ -17,12 +17,13 @@
    - Root and .app-frame never animate: the outer bezel stays rock-solid on every navigation.
    - Home <-> view: exactly two spatial morphs (`morph` for clicked tile <-> stage-panel, `avatar` for
      portrait <-> dock avatar), both assigned at click time in src/scripts/site.ts only when both ends
-     exist. Non-clicked tiles fade out fast (<= 80ms); dock fades/slides in gently after.
-   - View <-> view: dock and stage-panel hold still; nav-pill slides (.18s); panel-head and panel-body
+     exist. Non-clicked tiles fade out fast; dock fades/slides in gently after.
+   - View <-> view: dock and stage-panel hold still; nav-pill slides; panel-head and panel-body
      cross-fade cleanly.
    - Drill-down / drill-up (Work role <-> case study, Build card <-> build detail): stage-panel holds
      still while the single linked card morphs inside it.
-   - Whole navigation settled by ~250-260ms. prefers-reduced-motion turns all of it off. */
+   - Every duration is a fraction of --vt (global.css), which is also when the whole navigation settles.
+     prefers-reduced-motion turns all of it off. */
 .dock { view-transition-name: dock; }
 
 ::view-transition-old(root),
@@ -40,13 +41,13 @@
 ::view-transition-group(panel-body) { animation: none; z-index: 3; }
 ::view-transition-group(nav-pill) {
 	z-index: 5;
-	animation-duration: .18s;
+	animation-duration: calc(var(--vt) * .72);
 	animation-timing-function: var(--ease);
 }
 
 /* Home grid fades (non-morph tiles) */
-::view-transition-old(home-grid) { animation: vt-out .075s linear both; }
-::view-transition-new(home-grid) { animation: vt-fade .17s var(--ease) .07s both; }
+::view-transition-old(home-grid) { animation: vt-out calc(var(--vt) * .3) linear both; }
+::view-transition-new(home-grid) { animation: vt-fade calc(var(--vt) * .68) var(--ease) calc(var(--vt) * .28) both; }
 
 /* Dock: still on view <-> view; slides/fades on home <-> view */
 ::view-transition-old(dock),
@@ -54,10 +55,10 @@
 	animation: none;
 	mix-blend-mode: normal;
 }
-::view-transition-old(dock):only-child { animation: vt-out .075s linear both; }
-::view-transition-new(dock):only-child { animation: vt-dock-in .17s var(--ease) .07s both; }
-::view-transition-old(nav-pill):only-child { animation: vt-out .06s linear both; }
-::view-transition-new(nav-pill):only-child { animation: vt-fade .14s linear .07s both; }
+::view-transition-old(dock):only-child { animation: vt-out calc(var(--vt) * .3) linear both; }
+::view-transition-new(dock):only-child { animation: vt-dock-in calc(var(--vt) * .68) var(--ease) calc(var(--vt) * .28) both; }
+::view-transition-old(nav-pill):only-child { animation: vt-out calc(var(--vt) * .24) linear both; }
+::view-transition-new(nav-pill):only-child { animation: vt-fade calc(var(--vt) * .56) linear calc(var(--vt) * .28) both; }
 
 /* Stage panel (view <-> view holds outer frame still; head & body cross-fade) */
 ::view-transition-old(stage-panel),
@@ -67,19 +68,19 @@
 }
 ::view-transition-old(panel-head),
 ::view-transition-old(panel-body) {
-	animation: vt-out .075s linear both;
+	animation: vt-out calc(var(--vt) * .3) linear both;
 }
 ::view-transition-new(panel-head) {
-	animation: vt-fade .16s var(--ease) .065s both;
+	animation: vt-fade calc(var(--vt) * .64) var(--ease) calc(var(--vt) * .26) both;
 }
 ::view-transition-new(panel-body) {
-	animation: vt-in .17s var(--ease) .07s both;
+	animation: vt-in calc(var(--vt) * .68) var(--ease) calc(var(--vt) * .28) both;
 }
 
 /* Primary container transform morph: card/tile <-> panel (snapshots never scale) */
 ::view-transition-group(morph) {
 	z-index: 8;
-	animation-duration: .25s;
+	animation-duration: var(--vt);
 	animation-timing-function: cubic-bezier(.2, .85, .25, 1);
 	overflow: clip;
 	border-radius: var(--radius-tile);
@@ -95,13 +96,13 @@
 	object-position: 0 0;
 	mix-blend-mode: normal;
 }
-::view-transition-old(morph) { animation: vt-out .038s linear both; }
-::view-transition-new(morph) { animation: vt-fade .15s var(--ease) .1s both; }
+::view-transition-old(morph) { animation: vt-out calc(var(--vt) * .15) linear both; }
+::view-transition-new(morph) { animation: vt-fade calc(var(--vt) * .6) var(--ease) calc(var(--vt) * .4) both; }
 
 /* Portrait <-> dock avatar morph (image-only surface, smooth cover crop with no opacity dip) */
 ::view-transition-group(avatar) {
 	z-index: 9;
-	animation-duration: .25s;
+	animation-duration: var(--vt);
 	animation-timing-function: cubic-bezier(.2, .85, .25, 1);
 	overflow: clip;
 	border-radius: calc(.85 * var(--u));
@@ -117,7 +118,7 @@
 	mix-blend-mode: normal;
 }
 ::view-transition-old(avatar) { animation: none; }
-::view-transition-new(avatar) { animation: vt-fade .12s linear both; }
+::view-transition-new(avatar) { animation: vt-fade calc(var(--vt) * .48) linear both; }
 
 @keyframes vt-out { to { opacity: 0; } }
 @keyframes vt-fade { from { opacity: 0; } }
@@ -126,8 +127,8 @@
 
 /* In-page state swaps (Work role switch, Builds filter) */
 .job-card.is-active > *,
-.b-card:not([hidden]) { animation: fade-up .18s var(--ease) both; }
-.job-card.is-active > * + * { animation-delay: .02s; }
+.b-card:not([hidden]) { animation: fade-up calc(var(--vt) * .72) var(--ease) both; }
+.job-card.is-active > * + * { animation-delay: calc(var(--vt) * .08); }
 @keyframes fade-up { from { opacity: 0; transform: translateY(5px); } }
 
 @media (prefers-reduced-motion: reduce) {

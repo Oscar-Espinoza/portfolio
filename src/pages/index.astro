@@ -51,7 +51,7 @@ const steps = ['Brief', 'Worktrees', 'Guardrails', 'Review', 'main'];
 				) : null}
 			</div>
 
-			<a class="tile tile--about" href="/skills" data-mk="skills">
+			<a class="tile tile--about" href="/skills/" data-mk="skills">
 				<div class="tile--about__head">
 					<span class="eyebrow">About</span>
 					<h2 class="tile--about__name">{site.name}</h2>
@@ -60,7 +60,7 @@ const steps = ['Brief', 'Worktrees', 'Guardrails', 'Review', 'main'];
 				<span class="about-link">What I build with <span aria-hidden="true">↗</span></span>
 			</a>
 
-			<a class="tile tile--projects-link route-tile" href="/projects" data-mk="work">
+			<a class="tile tile--projects-link route-tile" href="/projects/" data-mk="work">
 				<span class="eyebrow">Work</span>
 				<span>Selected projects</span>
 				<small>{projects.map((project) => project.title).join(' · ')}</small>
@@ -69,7 +69,7 @@ const steps = ['Brief', 'Worktrees', 'Guardrails', 'Review', 'main'];
 
 			<AccentTile image={site.accent} class="tile--open" />
 
-			<a class="tile tile--agents route-tile" href="/agents" data-mk="agents">
+			<a class="tile tile--agents route-tile" href="/agents/" data-mk="agents">
 				<span class="eyebrow">Agents</span>
 				<span>How I direct AI agents</span>
 				<div class="pipeline" aria-hidden="true">
@@ -84,7 +84,7 @@ const steps = ['Brief', 'Worktrees', 'Guardrails', 'Review', 'main'];
 				<b aria-hidden="true">↗</b>
 			</a>
 
-			<a class="tile tile--builds" href="/side-projects" data-mk="builds">
+			<a class="tile tile--builds" href="/side-projects/" data-mk="builds">
 				<span class="eyebrow">Explore</span>
 				<span>Builds</span>
 				<small>{builds.length} projects <b aria-hidden="true">↗</b></small>

@@ -27,7 +27,7 @@ import { buildFilters, builds } from '../data/builds';
 			{builds.map((build) => {
 				const leadShot = build.slug !== 'tendo' ? build.shots?.[0] : undefined;
 				return (
-					<a class="b-card" href={`/side-projects/${build.slug}`} data-tags={build.tags.join(' ')} data-mk={`build-${build.slug}`}>
+					<a class="b-card" href={`/side-projects/${build.slug}/`} data-tags={build.tags.join(' ')} data-mk={`build-${build.slug}`}>
 						{leadShot ? (
 							<div class="b-art b-art--shot">
 								<Image
@@ -75,7 +75,7 @@ import { buildFilters, builds } from '../data/builds';
 		if (persist) {
 			try {
 				sessionStorage.setItem(FILTER_KEY, active);
-				const nextUrl = active === 'all' ? '/side-projects' : `/side-projects?filter=${active}`;
+				const nextUrl = active === 'all' ? '/side-projects/' : `/side-projects/?filter=${active}`;
 				history.replaceState(history.state, '', nextUrl);
 			} catch {}
 		}

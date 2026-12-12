@@ -23,12 +23,12 @@ const study = project.caseStudy;
 	panelKey={`case-${project.slug}`}
 >
 	<nav slot="head-start" class="panel-crumb" aria-label="Breadcrumb">
-		<a href={`/projects?project=${project.slug}`}>Work</a>
+		<a href={`/projects/?project=${project.slug}`}>Work</a>
 		<span class="panel-crumb__sep" aria-hidden="true">/</span>
 		<span class="panel-crumb__cur">{project.title}</span>
 	</nav>
 	<Fragment slot="head-end">
-		<a class="panel-head__link" href={`/projects?project=${project.slug}`}>← All work</a>
+		<a class="panel-head__link" href={`/projects/?project=${project.slug}`}>← All work</a>
 	</Fragment>
 
 	<article class="project-case">

@@ -40,6 +40,9 @@
 
 	/* Motion & fluid geometry (html stays at 100%) */
 	--ease: cubic-bezier(.22, .85, .24, 1);
+	/* Navigation speed. The tile <-> panel move takes --vt; every fade and slide is a fraction of it,
+	   so this one number retimes all of them together. */
+	--vt: 285ms;
 	--m: clamp(9px, 1.4vmin, 18px);
 	/* --u: geometry and display type, keeps pace with the frame (~14px at 1351x644, ~19.4px at 1858x917).
 	   --t: reading text and controls in panels, grows much less (~13.7px to ~15.8px). */

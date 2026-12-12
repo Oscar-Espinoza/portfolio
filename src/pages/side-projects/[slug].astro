@@ -26,12 +26,12 @@ const extraShots = !isTendo ? (build.shots?.slice(1) ?? []) : [];
 	panelKey={`build-${build.slug}`}
 >
 	<nav slot="head-start" class="panel-crumb" aria-label="Breadcrumb">
-		<a href="/side-projects">Builds</a>
+		<a href="/side-projects/">Builds</a>
 		<span class="panel-crumb__sep" aria-hidden="true">/</span>
 		<span class="panel-crumb__cur">{build.title}</span>
 	</nav>
 	<Fragment slot="head-end">
-		<a class="panel-head__link" href={`/side-projects/${next.slug}`}>Next / {next.title} →</a>
+		<a class="panel-head__link" href={`/side-projects/${next.slug}/`}>Next / {next.title} →</a>
 	</Fragment>
 
 	<div class="view">
@@ -152,8 +152,8 @@ const extraShots = !isTendo ? (build.shots?.slice(1) ?? []) : [];
 		</div>
 
 		<footer class="detail-foot">
-			<a href="/side-projects">← All builds</a>
-			<a href={`/side-projects/${next.slug}`}>Next / {next.title} →</a>
+			<a href="/side-projects/">← All builds</a>
+			<a href={`/side-projects/${next.slug}/`}>Next / {next.title} →</a>
 		</footer>
 	</div>
 </AppLayout>

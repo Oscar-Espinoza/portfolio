@@ -22,5 +22,6 @@ Oscar Espinoza's static portfolio: Astro 7, TypeScript, Tailwind 4 and custom CS
   - `<html transition:animate="none">` and `.app-frame` never animate.
   - Home ↔ view uses two click-time spatial morphs in `src/scripts/site.ts` (only when both ends exist and are in view): clicked tile ↔ `.stage-panel` (`morph`, container transform with `object-fit: none`) and portrait `<img>` ↔ dock avatar (`avatar`). Other tiles fade out (`≤80ms`); the dock fades/slides in after.
   - View ↔ view keeps the dock and `.stage-panel` still, slides `nav-pill` (`0.18s`), and cross-fades the panel head/body. Drill-downs/ups (Work role ↔ case study, Build card ↔ build detail) morph one card inside the still panel.
-  - Never name lists of cards. Start canvas/rAF work after `window.__vtFinished`. Whole navigation settles by ~250ms; `prefers-reduced-motion` turns all of it off.
+  - Never name lists of cards. Start canvas/rAF work after `window.__vtFinished`. Every navigation duration is a fraction of `--vt` in `global.css` (the tile ↔ panel move takes `--vt`), so retime them all there; `prefers-reduced-motion` turns all of it off.
+  - Internal links end in a slash (`/projects/yovivo/`) so Netlify serves them without a redirect. Astro prefetches visible links, and `site.ts` warms the linked views' first images once idle.
   - Check changes frame by frame in headless Chrome.

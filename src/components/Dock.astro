@@ -5,10 +5,10 @@ import { site } from '../data/site';
 
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const nav = [
-	{ href: '/agents', label: 'Agents', sub: 'Guardrails & loom' },
-	{ href: '/projects', label: 'Work', sub: '5 roles since 2020' },
-	{ href: '/side-projects', label: 'Builds', sub: `${builds.length} projects` },
-	{ href: '/skills', label: 'Skills', sub: 'What I build with' },
+	{ href: '/agents/', label: 'Agents', sub: 'Guardrails & loom' },
+	{ href: '/projects/', label: 'Work', sub: '5 roles since 2020' },
+	{ href: '/side-projects/', label: 'Builds', sub: `${builds.length} projects` },
+	{ href: '/skills/', label: 'Skills', sub: 'What I build with' },
 ];
 const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
 ---

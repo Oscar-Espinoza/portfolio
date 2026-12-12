@@ -54,7 +54,7 @@ const current = jobs[jobs.length - 1].id;
 						{job.stack.length ? <ul class="tags">{job.stack.map((tag) => <li>{tag}</li>)}</ul> : null}
 						{job.caseStudy ? (
 							<div class="job-links">
-								<a href={`/projects/${job.caseStudy}`}>Case study →</a>
+								<a href={`/projects/${job.caseStudy}/`}>Case study →</a>
 							</div>
 						) : null}
 						{job.more.length ? (
@@ -87,7 +87,7 @@ const current = jobs[jobs.length - 1].id;
 		if (fill) fill.style.width = `${(idx / (ids.length - 1)) * 80}%`;
 		if (updateUrl) {
 			const slug = slugByJob.get(chosen);
-			const nextUrl = slug ? `/projects?project=${slug}` : `/projects#${chosen}`;
+			const nextUrl = slug ? `/projects/?project=${slug}` : `/projects/#${chosen}`;
 			try {
 				history.replaceState(history.state, '', nextUrl);
 			} catch {}

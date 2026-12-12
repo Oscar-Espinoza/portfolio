@@ -229,6 +229,39 @@
 .sbd-link--dashed { stroke-dasharray: 5 4; }
 .sbd-arrowhead { fill: var(--muted); }
 
+/* Wide panel: the section title sits in a side column and stays in view while its body scrolls, and long
+   text is set in two columns, so the panel's width carries content instead of an empty right half. */
+@container (min-width: 60rem) {
+	.project-case { --t: max(.85rem, calc(.86 * var(--u))); }
+	.case-section {
+		grid-template-columns: minmax(0, calc(13 * var(--u))) minmax(0, 1fr);
+		column-gap: calc(2.2 * var(--u));
+		align-items: start;
+		padding-top: calc(1.15 * var(--u));
+		border-top: 1px solid var(--line);
+	}
+	.case-section__heading { position: sticky; top: calc(.3 * var(--u)); padding-top: 0; border-top: 0; }
+	.case-section__body > p,
+	.case-aside,
+	.case-constraints,
+	.case-hindsight,
+	.case-block,
+	.case-section__body > p.case-closing { max-width: none; }
+	.case-section__body:not(:has(.case-blocks, .case-gallery)) {
+		display: block;
+		columns: 2;
+		column-gap: calc(2.2 * var(--u));
+	}
+	.case-section__body:not(:has(.case-blocks, .case-gallery)) > * { break-inside: avoid; margin-bottom: calc(.78 * var(--u)); }
+	.case-section__body:not(:has(.case-blocks, .case-gallery)) > :last-child { margin-bottom: 0; }
+	.case-section__body > p.case-closing { column-span: all; margin-bottom: calc(1 * var(--u)); }
+	.case-section__body > .case-hindsight { display: block; break-inside: auto; }
+	.case-hindsight li { break-inside: avoid; }
+	.case-hindsight li + li { margin-top: calc(.65 * var(--u)); }
+	.case-blocks { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: calc(2.2 * var(--u)); }
+	.case-block { align-content: start; }
+}
+
 @container (max-width: 820px) {
 	.case-hero { grid-template-columns: minmax(0, 1fr); }
 	.project-case__media img { max-height: 280px; }
